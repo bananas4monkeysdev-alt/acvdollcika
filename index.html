@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ana Claudia · La Guerrera del Sakura</title>
+<meta name="description" content="Una aventura para darle fuerzas a Ana Claudia. ¡Tú puedes, mi amor!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Zen+Maru+Gothic:wght@400;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PALETA · "Sakura Arcade"
+   Noche de Kioto + flor de cerezo + neón retro
+   ============================================================ */
+:root{
+  --noche:      #1a1033;   /* fondo: cielo de medianoche */
+  --noche-2:    #2a1850;   /* paneles */
+  --ciruela:    #4b2a6e;   /* bordes profundos */
+  --sakura:     #ffb7c5;   /* flor de cerezo */
+  --sakura-2:   #ff8fab;   /* sakura intenso */
+  --torii:      #e63946;   /* rojo torii / jefe */
+  --oro:        #ffd166;   /* monedas, nivel, luna */
+  --matcha:     #8fd694;   /* vida / HP */
+  --cielo:      #7ad7f0;   /* agua / maná */
+  --crema:      #fff4f6;   /* texto */
+  --pelaje:     #a9744f;   /* macaco */
+  --cara:       #f4a0a8;   /* cara del macaco */
+  --tulipan:    #ff4f79;   /* tulipán rojo-rosa */
+  --tulipan-2:  #ffb347;   /* tulipán ámbar */
+  --tallo:      #4caf6a;   /* tallos y hojas */
+  --klimt:      #d4a017;   /* oro mosaico */
+  --klimt-2:    #f5d061;   /* oro brillante */
+  --pixel: "Press Start 2P", monospace;
+  --suave: "Zen Maru Gothic", system-ui, sans-serif;
+  --brush: "Yuji Syuku", serif;
+  --sombra-pixel: 4px 4px 0 #0b0618;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--suave);
+  color:var(--crema);
+  background:var(--noche);
+  overflow-x:hidden;
+  line-height:1.6;
+}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+::selection{background:var(--sakura-2);color:var(--noche)}
+
+/* Pétalos (canvas global) */
+#petalos{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* Scanlines sutiles para el toque arcade */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.08) 0 1px,transparent 1px 3px);
+  mix-blend-mode:multiply;
+}
+
+/* ============================================================
+   PANTALLA DE INICIO · PRESS START
+   ============================================================ */
+#inicio{
+  position:fixed;inset:0;z-index:100;
+  display:grid;place-items:center;text-align:center;
+  background:radial-gradient(ellipse at 50% 30%,#3b1f66 0%,var(--noche) 70%);
+  transition:clip-path 1.1s cubic-bezier(.7,0,.2,1);
+  clip-path:circle(150% at 50% 50%);
+}
+#inicio.fuera{clip-path:circle(0% at 50% 50%)}
+.inicio-kanji{
+  font-family:var(--brush);font-size:clamp(4rem,14vw,9rem);
+  color:var(--sakura);text-shadow:0 0 30px rgba(255,143,171,.6);
+  line-height:1;animation:latido 2.4s ease-in-out infinite;
+}
+.inicio-sub{font-family:var(--pixel);font-size:.6rem;color:var(--oro);letter-spacing:.2em;margin:.8rem 0 2.2rem}
+.inicio-titulo{font-family:var(--pixel);font-size:clamp(.9rem,3.4vw,1.6rem);line-height:1.8;margin-bottom:2.4rem;text-shadow:var(--sombra-pixel)}
+.inicio-titulo span{color:var(--sakura)}
+.btn-start{
+  font-family:var(--pixel);font-size:.9rem;color:var(--noche);
+  background:var(--oro);border:none;padding:1rem 1.6rem;
+  box-shadow:0 0 0 4px var(--noche),0 0 0 8px var(--oro),var(--sombra-pixel);
+  animation:parpadeo 1.1s steps(2) infinite;
+}
+.btn-start:hover{animation:none;background:var(--sakura)}
+.inicio-nota{margin-top:2rem;font-size:.85rem;opacity:.7}
+@keyframes parpadeo{50%{opacity:.35}}
+@keyframes latido{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
+
+/* ============================================================
+   HUD SUPERIOR
+   ============================================================ */
+.hud{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between;
+  padding:.7rem 1.2rem;background:rgba(26,16,51,.88);backdrop-filter:blur(6px);
+  border-bottom:3px solid var(--ciruela);font-family:var(--pixel);font-size:.55rem;
+}
+.hud-nombre{color:var(--sakura)}
+.hud-barra{flex:1;min-width:160px;max-width:420px;display:flex;align-items:center;gap:.6rem}
+.barra{flex:1;height:14px;background:#0b0618;border:2px solid var(--crema);position:relative;overflow:hidden}
+.barra i{position:absolute;inset:0;width:var(--v,30%);transition:width .8s cubic-bezier(.2,1.4,.4,1)}
+.barra.hp i{background:repeating-linear-gradient(90deg,var(--matcha) 0 10px,#6cc072 10px 12px)}
+.barra.boss i{background:repeating-linear-gradient(90deg,var(--torii) 0 10px,#b72633 10px 12px)}
+.hud-nivel{color:var(--oro)}
+.hud nav{display:flex;gap:.9rem}
+.hud nav a{color:var(--crema);text-decoration:none;opacity:.75}
+.hud nav a:hover{opacity:1;color:var(--sakura)}
+@media (max-width:720px){.hud nav{display:none}}
+
+/* ============================================================
+   HERO · ÁRBOL DE CEREZO
+   ============================================================ */
+.hero{
+  position:relative;min-height:100vh;overflow:hidden;
+  display:grid;place-items:center;text-align:center;padding:6rem 1.2rem 10rem;
+  background:
+    radial-gradient(circle at 78% 18%,rgba(255,209,102,.35) 0 60px,transparent 61px),
+    radial-gradient(circle at 78% 18%,rgba(255,209,102,.12) 0 160px,transparent 260px),
+    linear-gradient(to bottom,#1a1033 0%,#3a1d5c 55%,#7a3b6e 85%,#c76a8a 100%);
+}
+.luna{position:absolute;top:calc(18% - 55px);right:calc(22% - 55px);width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff6d6,#ffd166 70%);box-shadow:0 0 60px rgba(255,209,102,.6)}
+.estrellas{position:absolute;inset:0;pointer-events:none}
+.estrellas b{position:absolute;width:3px;height:3px;background:#fff;animation:titila 2s steps(2) infinite}
+@keyframes titila{50%{opacity:.2}}
+.montes{position:absolute;bottom:0;left:0;width:100%;height:auto}
+.arbol{position:absolute;bottom:0;left:-4%;width:min(62vw,720px);height:auto;transform-origin:bottom left;animation:mece 7s ease-in-out infinite}
+@keyframes mece{50%{transform:rotate(-.8deg)}}
+.hero-contenido{position:relative;z-index:3;max-width:780px;padding:2rem 1.6rem;background:rgba(26,16,51,.62);backdrop-filter:blur(4px);border:3px solid rgba(255,183,197,.35);box-shadow:var(--sombra-pixel)}
+.etiqueta{
+  display:inline-block;font-family:var(--pixel);font-size:.55rem;color:var(--noche);
+  background:var(--sakura);padding:.5rem .8rem;margin-bottom:1.4rem;box-shadow:var(--sombra-pixel)
+}
+.hero h1{
+  font-family:var(--pixel);font-size:clamp(1.4rem,5.4vw,3.2rem);line-height:1.5;
+  text-shadow:4px 4px 0 var(--torii),8px 8px 0 #0b0618;margin-bottom:.6rem
+}
+.hero h1 .letra{display:inline-block;animation:salto .6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes salto{from{transform:translateY(-60px) scale(.4);opacity:0}}
+.hero .jp{font-family:var(--brush);font-size:clamp(1.4rem,3.5vw,2.2rem);color:var(--sakura);margin-bottom:1.2rem}
+.hero p.lead{font-size:clamp(1.05rem,2.3vw,1.35rem);max-width:600px;margin:0 auto 2rem;opacity:.95}
+.btn{
+  display:inline-flex;align-items:center;gap:.6rem;font-family:var(--pixel);font-size:.7rem;
+  padding:1rem 1.3rem;border:none;color:var(--noche);background:var(--sakura);
+  box-shadow:0 0 0 3px var(--noche),var(--sombra-pixel);transition:transform .15s,box-shadow .15s;text-decoration:none
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:0 0 0 3px var(--noche),6px 6px 0 #0b0618}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 3px var(--noche),1px 1px 0 #0b0618}
+.btn.oro{background:var(--oro)}
+
+/* Macacos en el hero */
+.macaco{position:absolute;z-index:4;width:clamp(80px,11vw,130px)}
+.macaco.m1{bottom:7%;right:8%;animation:balanceo 3.2s ease-in-out infinite}
+.macaco.m2{bottom:30%;left:23%;width:clamp(56px,7vw,86px);animation:balanceo 2.6s ease-in-out infinite reverse}
+@keyframes balanceo{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-6px)}}
+.bocadillo{
+  position:absolute;bottom:100%;right:30%;white-space:nowrap;font-family:var(--pixel);font-size:.5rem;
+  background:var(--crema);color:var(--noche);padding:.5rem .6rem;border:2px solid var(--noche);
+  animation:flota 2s ease-in-out infinite
+}
+.bocadillo::after{content:"";position:absolute;top:100%;right:20%;border:6px solid transparent;border-top-color:var(--noche)}
+@keyframes flota{50%{transform:translateY(-5px)}}
+.scroll-hint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:5;font-family:var(--pixel);font-size:.5rem;opacity:.8;animation:flota 1.6s infinite}
+
+/* ============================================================
+   SECCIONES GENERALES
+   ============================================================ */
+section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 auto}
+.titulo-sec{text-align:center;margin-bottom:3rem}
+.titulo-sec small{display:block;font-family:var(--pixel);font-size:.55rem;color:var(--oro);letter-spacing:.25em;margin-bottom:.8rem}
+.titulo-sec h2{font-family:var(--pixel);font-size:clamp(1rem,3.2vw,1.7rem);line-height:1.6;text-shadow:var(--sombra-pixel)}
+.titulo-sec .jp{font-family:var(--brush);color:var(--sakura);font-size:1.3rem;margin-top:.4rem}
+
+.panel{
+  background:var(--noche-2);border:4px solid var(--crema);
+  box-shadow:0 0 0 4px var(--noche),0 0 0 8px var(--ciruela),10px 10px 0 8px #0b0618;
+  padding:1.6rem;position:relative
+}
+
+/* Revelado al hacer scroll */
+.revela{opacity:0;transform:translateY(40px) scale(.98);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.3,1)}
+.revela.visible{opacity:1;transform:none}
+
+/* ============================================================
+   BATALLA CONTRA EL JEFE
+   ============================================================ */
+.arena{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2rem;align-items:center;margin-bottom:1.6rem}
+.luchador{text-align:center}
+.luchador h3{font-family:var(--pixel);font-size:.65rem;margin:.8rem 0 .5rem}
+.luchador .barra{height:16px}
+.luchador .num{font-family:var(--pixel);font-size:.5rem;margin-top:.4rem;opacity:.85}
+.vs{font-family:var(--pixel);font-size:1.4rem;color:var(--oro);text-shadow:var(--sombra-pixel);animation:latido 1.4s infinite}
+.sprite{height:150px;display:grid;place-items:end center;position:relative}
+.sprite svg{height:100%;width:auto}
+.heroina svg{animation:respira 2s ease-in-out infinite}
+@keyframes respira{50%{transform:translateY(-4px) scale(1.02)}}
+.jefe svg{animation:zumbido .18s steps(2) infinite}
+@keyframes zumbido{50%{transform:translate(2px,-2px)}}
+.jefe.golpe svg{animation:golpe .4s}
+@keyframes golpe{0%,100%{filter:none;transform:none}25%{filter:brightness(3);transform:translateX(12px)}50%{transform:translateX(-10px)}75%{filter:brightness(3);transform:translateX(6px)}}
+.jefe.derrotado svg{animation:derrota 1.4s forwards}
+@keyframes derrota{to{transform:translateY(40px) rotate(180deg) scale(.2);opacity:0}}
+.dano{position:absolute;top:10%;left:50%;font-family:var(--pixel);font-size:1rem;pointer-events:none;
+  text-shadow:2px 2px 0 #0b0618;animation:dano 1s ease-out forwards}
+@keyframes dano{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(-50%,-70px) scale(1.3);opacity:0}}
+
+.dialogo{
+  background:#0b0618;border:3px solid var(--crema);padding:1.1rem 1.2rem;min-height:5.5rem;
+  font-size:1.05rem;position:relative;margin-bottom:1.4rem
+}
+.dialogo .quien{position:absolute;top:-.9rem;left:1rem;background:var(--sakura);color:var(--noche);font-family:var(--pixel);font-size:.5rem;padding:.35rem .6rem}
+.dialogo .cursor{display:inline-block;width:.6em;height:1em;background:var(--oro);vertical-align:-2px;margin-left:2px;animation:parpadeo .8s steps(2) infinite}
+.comandos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem}
+.cmd{
+  font-family:var(--pixel);font-size:.6rem;text-align:left;line-height:1.7;
+  background:var(--noche);color:var(--crema);border:3px solid var(--ciruela);padding:.9rem;
+  transition:all .15s;display:flex;gap:.7rem;align-items:center
+}
+.cmd .ico{font-size:1.4rem;line-height:1}
+.cmd small{display:block;font-family:var(--suave);font-size:.8rem;opacity:.7;margin-top:.2rem}
+.cmd:hover{border-color:var(--sakura);transform:translateY(-3px);background:#24133f}
+.cmd:hover::before{content:"▶";color:var(--oro);margin-right:-.3rem}
+.cmd:disabled{opacity:.4;pointer-events:none}
+
+.victoria{
+  display:none;text-align:center;margin-top:1.6rem;padding:1.6rem;
+  background:linear-gradient(135deg,rgba(255,209,102,.15),rgba(255,183,197,.15));border:3px dashed var(--oro)
+}
+.victoria.on{display:block;animation:aparece .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes aparece{from{transform:scale(.5);opacity:0}}
+.victoria h3{font-family:var(--pixel);color:var(--oro);font-size:clamp(1rem,3vw,1.5rem);margin-bottom:.8rem;text-shadow:var(--sombra-pixel)}
+@media (max-width:640px){.arena{grid-template-columns:1fr}.vs{order:0}}
+
+/* ============================================================
+   MISIONES DIARIAS
+   ============================================================ */
+.misiones{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.1rem}
+.mision{
+  display:flex;gap:1rem;align-items:flex-start;padding:1.1rem;cursor:pointer;user-select:none;
+  background:var(--noche-2);border:3px solid var(--ciruela);transition:all .25s;position:relative
+}
+.mision:hover{border-color:var(--sakura);transform:rotate(-.5deg) scale(1.02)}
+.mision input{display:none}
+.check{flex:none;width:28px;height:28px;border:3px solid var(--crema);display:grid;place-items:center;font-family:var(--pixel);font-size:.7rem;color:var(--noche);background:#0b0618;transition:.2s}
+.mision.hecha{border-color:var(--matcha);background:#1f3326}
+.mision.hecha .check{background:var(--matcha)}
+.mision.hecha .check::after{content:"✓"}
+.mision h4{font-family:var(--pixel);font-size:.6rem;line-height:1.7;margin-bottom:.3rem}
+.mision p{font-size:.92rem;opacity:.85}
+.mision .xp{position:absolute;top:.5rem;right:.6rem;font-family:var(--pixel);font-size:.45rem;color:var(--oro)}
+.progreso-misiones{margin:2rem auto 0;max-width:520px;text-align:center;font-family:var(--pixel);font-size:.55rem}
+.progreso-misiones .barra{height:18px;margin-top:.7rem}
+.progreso-misiones .barra i{background:repeating-linear-gradient(90deg,var(--oro) 0 10px,#e6b84d 10px 12px)}
+.nota-medica{margin-top:1.6rem;text-align:center;font-size:.85rem;opacity:.7}
+
+/* ============================================================
+   RECUERDOS · RELICARIO
+   ============================================================ */
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:3rem;align-items:start;max-width:860px;margin:0 auto}
+.polaroid{
+  background:var(--crema);padding:.9rem .9rem 3.6rem;color:var(--noche);position:relative;cursor:zoom-in;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,1.4,.4,1)
+}
+.polaroid:nth-child(1){transform:rotate(-4deg)}
+.polaroid:nth-child(2){transform:rotate(3.5deg);margin-top:3rem}
+.polaroid:hover{transform:rotate(0) scale(1.04) translateY(-8px);z-index:2}
+.polaroid img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:saturate(1.05) contrast(1.03)}
+.polaroid figcaption{position:absolute;bottom:.9rem;left:0;right:0;text-align:center;font-family:var(--brush);font-size:1.25rem}
+.cinta{position:absolute;top:-14px;left:50%;width:110px;height:30px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,183,197,.75)}
+.recuerdo-texto{max-width:680px;margin:3.4rem auto 0;text-align:center;font-size:1.15rem}
+.recuerdo-texto strong{color:var(--sakura)}
+
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(11,6,24,.92);display:grid;place-items:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .4s}
+.lightbox.on{opacity:1;pointer-events:auto;cursor:zoom-out}
+.lightbox img{max-height:88vh;width:auto;border:6px solid var(--crema);transform:scale(.85);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.lightbox.on img{transform:scale(1)}
+
+/* ============================================================
+   EL BESO · HOMENAJE DORADO
+   ============================================================ */
+.beso-marco{
+  max-width:620px;margin:0 auto;padding:14px;position:relative;
+  background:repeating-conic-gradient(from 45deg,var(--klimt) 0 25%,#a87b0c 0 50%) 0 0/18px 18px;
+  box-shadow:0 0 0 4px #0b0618,0 0 60px rgba(245,208,97,.35),14px 14px 0 4px #0b0618
+}
+.beso-marco svg{display:block;width:100%;height:auto;background:#0b0618}
+.brillo{animation:brillo 4s ease-in-out infinite}
+@keyframes brillo{50%{opacity:.55}}
+.espiral{transform-box:fill-box;transform-origin:center;animation:gira 18s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.abrazo{transform-box:fill-box;transform-origin:50% 100%;animation:abrazo 6s ease-in-out infinite}
+@keyframes abrazo{50%{transform:scale(1.015) rotate(-.6deg)}}
+.beso-texto{max-width:680px;margin:2.6rem auto 0;text-align:center;font-size:1.12rem}
+.beso-texto em{font-family:var(--brush);color:var(--klimt-2);font-style:normal;font-size:1.3rem}
+
+/* Tulipanes que florecen */
+.campo-tulipanes{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,1.5vw,18px);height:130px;margin-top:2rem;overflow:hidden}
+.tulipan{width:clamp(30px,5vw,48px);height:auto;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1s cubic-bezier(.2,1.6,.4,1)}
+.florecido .tulipan{transform:scaleY(1)}
+.florecido .tulipan{animation:mecer 3.5s ease-in-out infinite;animation-delay:inherit}
+@keyframes mecer{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+
+/* ============================================================
+   CANCIÓN · CONSOLA PORTÁTIL
+   ============================================================ */
+.consola{
+  max-width:560px;margin:0 auto;padding:2rem 1.6rem 2.4rem;border-radius:22px 22px 60px 22px;
+  background:linear-gradient(160deg,#ffc9d4,#ff9fb6);box-shadow:inset -6px -6px 0 rgba(0,0,0,.12),0 25px 50px rgba(0,0,0,.5);color:var(--noche)
+}
+.pantalla{background:#0b0618;border-radius:8px;padding:1rem;box-shadow:inset 0 0 0 6px #3b2a4f}
+.ahora{font-family:var(--pixel);font-size:.5rem;color:var(--matcha);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.ecualizador{display:inline-flex;gap:2px;height:12px;align-items:flex-end}
+.ecualizador i{width:3px;background:var(--matcha);animation:eq .9s ease-in-out infinite}
+.ecualizador i:nth-child(2){animation-delay:-.3s}.ecualizador i:nth-child(3){animation-delay:-.6s}.ecualizador i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.cancion-titulo{font-family:var(--pixel);color:var(--crema);font-size:clamp(.75rem,2.6vw,1rem);line-height:1.6;margin-bottom:.3rem;overflow:hidden;white-space:nowrap}
+.cancion-titulo span{display:inline-block;padding-left:100%;animation:marquesina 14s linear infinite}
+@keyframes marquesina{to{transform:translateX(-100%)}}
+.cancion-artista{color:var(--sakura);font-size:.95rem;margin-bottom:.9rem}
+.pantalla iframe{width:100%;border:0;border-radius:12px;display:block}
+.controles{display:flex;justify-content:space-between;align-items:center;margin-top:1.6rem}
+.cruceta{width:74px;height:74px;position:relative}
+.cruceta::before,.cruceta::after{content:"";position:absolute;background:#2a1850;border-radius:4px}
+.cruceta::before{left:26px;top:0;width:22px;height:74px}
+.cruceta::after{top:26px;left:0;height:22px;width:74px}
+.ab{display:flex;gap:.8rem;transform:rotate(-20deg)}
+.ab span{width:42px;height:42px;border-radius:50%;background:var(--torii);display:grid;place-items:center;font-family:var(--pixel);font-size:.6rem;color:var(--crema);box-shadow:0 4px 0 #8f1f29}
+.consola-marca{font-family:var(--pixel);font-size:.5rem;text-align:center;margin-top:1.2rem;opacity:.7;letter-spacing:.2em}
+
+/* ============================================================
+   CARTA
+   ============================================================ */
+.carta{max-width:760px;margin:0 auto;font-size:clamp(1.05rem,2.2vw,1.22rem)}
+.carta p{margin-bottom:1.1rem}
+.carta .firma{font-family:var(--brush);font-size:1.7rem;color:var(--sakura);text-align:right;margin-top:1.6rem}
+.carta .hanko{display:inline-grid;place-items:center;width:58px;height:58px;border:3px solid var(--torii);color:var(--torii);font-family:var(--brush);font-size:1.6rem;border-radius:8px;transform:rotate(-8deg);margin-left:.8rem;vertical-align:middle}
+
+/* Contador de energía colectiva */
+.energia{text-align:center;margin-top:3rem}
+.energia .num{font-family:var(--pixel);font-size:clamp(1.6rem,6vw,3rem);color:var(--oro);text-shadow:var(--sombra-pixel);display:block;margin:.8rem 0}
+.corazon-btn{
+  width:120px;height:120px;border:none;background:none;position:relative;transition:transform .1s
+}
+.corazon-btn:active{transform:scale(.88)}
+.corazon-btn svg{width:100%;height:100%;filter:drop-shadow(0 0 18px rgba(255,143,171,.7));animation:latido 1.6s infinite}
+.mini-corazon{position:fixed;pointer-events:none;z-index:80;font-size:1.4rem;animation:sube 1.4s ease-out forwards}
+@keyframes sube{to{transform:translate(var(--dx),-160px) rotate(var(--r)) scale(.4);opacity:0}}
+
+footer{text-align:center;padding:4rem 1.2rem 5rem;background:linear-gradient(to bottom,transparent,#0b0618)}
+footer .continue{font-family:var(--pixel);font-size:clamp(.8rem,2.5vw,1.2rem);margin-bottom:1rem}
+footer .continue b{color:var(--oro);animation:parpadeo 1s steps(2) infinite}
+footer p{opacity:.75}
+
+/* Toast de logros */
+.logro{
+  position:fixed;left:50%;bottom:1.4rem;z-index:85;transform:translate(-50%,160%);
+  display:flex;gap:.8rem;align-items:center;background:var(--noche);border:3px solid var(--oro);padding:.8rem 1.1rem;
+  box-shadow:var(--sombra-pixel);transition:transform .5s cubic-bezier(.2,1.5,.4,1);max-width:92vw
+}
+.logro.on{transform:translate(-50%,0)}
+.logro .ico{font-size:1.8rem}
+.logro b{display:block;font-family:var(--pixel);font-size:.5rem;color:var(--oro);margin-bottom:.3rem}
+
+/* Transición entre secciones: torii */
+.separador{display:flex;justify-content:center;padding:1rem 0;opacity:.8}
+.separador svg{width:90px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SPRITES REUTILIZABLES ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Macaco japonés bebé, abrazando un corazón de peluche -->
+    <symbol id="macaco" viewBox="0 0 120 130">
+      <ellipse cx="60" cy="122" rx="34" ry="6" fill="#000" opacity=".25"/>
+      <!-- cuerpo -->
+      <ellipse cx="60" cy="92" rx="32" ry="30" fill="#a9744f"/>
+      <ellipse cx="60" cy="96" rx="20" ry="20" fill="#c89670"/>
+      <!-- patas -->
+      <ellipse cx="38" cy="118" rx="11" ry="7" fill="#8d5f3f"/>
+      <ellipse cx="82" cy="118" rx="11" ry="7" fill="#8d5f3f"/>
+      <!-- peluche corazón -->
+      <path d="M60 112 C40 98 42 82 52 82 C57 82 60 86 60 88 C60 86 63 82 68 82 C78 82 80 98 60 112Z" fill="#ff8fab" stroke="#e0607f" stroke-width="2"/>
+      <circle cx="54" cy="91" r="1.6" fill="#1a1033"/><circle cx="66" cy="91" r="1.6" fill="#1a1033"/>
+      <!-- brazos abrazando -->
+      <path d="M30 84 Q36 100 52 100" stroke="#8d5f3f" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M90 84 Q84 100 68 100" stroke="#8d5f3f" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <!-- cabeza: pelaje esponjoso -->
+      <circle cx="60" cy="44" r="36" fill="#a9744f"/>
+      <circle cx="34" cy="26" r="10" fill="#a9744f"/><circle cx="86" cy="26" r="10" fill="#a9744f"/>
+      <circle cx="46" cy="12" r="9" fill="#a9744f"/><circle cx="74" cy="12" r="9" fill="#a9744f"/><circle cx="60" cy="9" r="9" fill="#a9744f"/>
+      <!-- orejas -->
+      <circle cx="22" cy="48" r="9" fill="#f4a0a8"/><circle cx="98" cy="48" r="9" fill="#f4a0a8"/>
+      <!-- cara rosada en forma de corazón -->
+      <path d="M60 76 C34 70 30 50 38 40 C44 33 54 35 60 42 C66 35 76 33 82 40 C90 50 86 70 60 76Z" fill="#f4a0a8"/>
+      <!-- ojos grandes -->
+      <ellipse cx="48" cy="51" rx="6" ry="7" fill="#1a1033"/><ellipse cx="72" cy="51" rx="6" ry="7" fill="#1a1033"/>
+      <circle cx="50" cy="48" r="2.2" fill="#fff"/><circle cx="74" cy="48" r="2.2" fill="#fff"/>
+      <circle cx="46" cy="54" r="1" fill="#fff"/><circle cx="70" cy="54" r="1" fill="#fff"/>
+      <!-- naricita y boca -->
+      <ellipse cx="58" cy="61" rx="1.4" ry="1" fill="#8a4a52"/><ellipse cx="62" cy="61" rx="1.4" ry="1" fill="#8a4a52"/>
+      <path d="M55 66 Q60 70 65 66" stroke="#8a4a52" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- rubor -->
+      <ellipse cx="40" cy="62" rx="5" ry="3" fill="#ff6f91" opacity=".55"/><ellipse cx="80" cy="62" rx="5" ry="3" fill="#ff6f91" opacity=".55"/>
+    </symbol>
+
+    <!-- Heroína: corazón guerrero con cinta -->
+    <symbol id="heroina" viewBox="0 0 120 130">
+      <ellipse cx="60" cy="124" rx="30" ry="5" fill="#000" opacity=".25"/>
+      <path d="M60 118 C10 84 12 40 38 34 C50 31 58 40 60 48 C62 40 70 31 82 34 C108 40 110 84 60 118Z" fill="#ffb7c5" stroke="#fff4f6" stroke-width="4"/>
+      <path d="M30 40 L90 40 L88 50 L32 50Z" fill="#e63946"/>
+      <path d="M86 44 L108 34 L104 50Z" fill="#e63946"/>
+      <circle cx="60" cy="45" r="4" fill="#ffd166"/>
+      <ellipse cx="47" cy="70" rx="5" ry="7" fill="#1a1033"/><ellipse cx="73" cy="70" rx="5" ry="7" fill="#1a1033"/>
+      <circle cx="49" cy="67" r="2" fill="#fff"/><circle cx="75" cy="67" r="2" fill="#fff"/>
+      <path d="M52 84 Q60 92 68 84" stroke="#1a1033" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="38" cy="80" rx="6" ry="3.5" fill="#ff6f91" opacity=".6"/><ellipse cx="82" cy="80" rx="6" ry="3.5" fill="#ff6f91" opacity=".6"/>
+    </symbol>
+
+    <!-- Jefe: mosquito del dengue (versión pixel, nada aterradora) -->
+    <symbol id="mosquito" viewBox="0 0 140 130">
+      <ellipse cx="70" cy="124" rx="34" ry="5" fill="#000" opacity=".25"/>
+      <ellipse cx="42" cy="40" rx="30" ry="16" fill="#7ad7f0" opacity=".45" transform="rotate(-25 42 40)"/>
+      <ellipse cx="98" cy="40" rx="30" ry="16" fill="#7ad7f0" opacity=".45" transform="rotate(25 98 40)"/>
+      <g stroke="#2b2b3a" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M56 78 L30 100 L24 118"/><path d="M84 78 L110 100 L116 118"/>
+        <path d="M60 82 L48 108"/><path d="M80 82 L92 108"/>
+      </g>
+      <ellipse cx="70" cy="74" rx="20" ry="26" fill="#2b2b3a"/>
+      <g fill="#fff"><rect x="54" y="62" width="32" height="5"/><rect x="52" y="74" width="36" height="5"/><rect x="55" y="86" width="30" height="5"/></g>
+      <circle cx="70" cy="40" r="17" fill="#2b2b3a"/>
+      <circle cx="63" cy="38" r="6" fill="#e63946"/><circle cx="77" cy="38" r="6" fill="#e63946"/>
+      <circle cx="64" cy="36" r="2" fill="#fff"/><circle cx="78" cy="36" r="2" fill="#fff"/>
+      <path d="M58 28 L66 32 M82 28 L74 32" stroke="#e63946" stroke-width="3" stroke-linecap="round"/>
+      <path d="M70 52 L70 66" stroke="#2b2b3a" stroke-width="3"/>
+    </symbol>
+
+    <!-- Tulipán -->
+    <symbol id="tulipan-sym" viewBox="0 0 40 100">
+      <path d="M20 100 L20 40" stroke="#4caf6a" stroke-width="4"/>
+      <path d="M20 88 C6 80 4 66 8 56 C14 66 18 74 20 84Z" fill="#4caf6a"/>
+      <path d="M20 78 C32 72 36 60 33 50 C27 60 22 66 20 74Z" fill="#3d9a5a"/>
+      <g>
+        <path d="M8 22 C8 36 14 44 20 44 C26 44 32 36 32 22 L26 30 L20 16 L14 30Z" fill="currentColor"/>
+        <path d="M14 30 L20 16 L26 30 C24 38 16 38 14 30Z" fill="#fff" opacity=".22"/>
+      </g>
+    </symbol>
+
+    <symbol id="torii" viewBox="0 0 100 60">
+      <rect x="4" y="6" width="92" height="7" rx="2" fill="#e63946"/>
+      <rect x="12" y="18" width="76" height="5" fill="#e63946"/>
+      <rect x="20" y="10" width="7" height="48" fill="#e63946"/><rect x="73" y="10" width="7" height="48" fill="#e63946"/>
+      <rect x="46" y="13" width="8" height="10" fill="#e63946"/>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="petalos"></canvas>
+
+<!-- ============ PRESS START ============ -->
+<div id="inicio" role="dialog" aria-label="Pantalla de inicio">
+  <div>
+    <div class="inicio-kanji">桜</div>
+    <div class="inicio-sub">SAKURA QUEST · 2026</div>
+    <div class="inicio-titulo">ANA CLAUDIA<br><span>La Guerrera del Sakura</span></div>
+    <button class="btn-start" id="btnStart">▶ PRESS START</button>
+    <p class="inicio-nota">Una aventura hecha con todo mi amor, solo para ti 💗</p>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<header class="hud">
+  <span class="hud-nombre">♥ ANA CLAUDIA</span>
+  <div class="hud-barra"><span>HP</span><div class="barra hp" id="hudHP" style="--v:35%"><i></i></div></div>
+  <span class="hud-nivel" id="hudNivel">LV. 01</span>
+  <nav>
+    <a href="#batalla">Batalla</a><a href="#misiones">Misiones</a><a href="#recuerdos">Recuerdos</a><a href="#beso">El Beso</a><a href="#cancion">Canción</a><a href="#carta">Carta</a>
+  </nav>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="estrellas" id="estrellas"></div>
+  <div class="luna"></div>
+
+  <!-- Montañas -->
+  <svg class="montes" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 220 L180 120 L320 200 L520 80 L700 210 L900 110 L1080 200 L1260 100 L1440 190 L1440 320 L0 320Z" fill="#2a1850" opacity=".7"/>
+    <path d="M0 260 L240 190 L460 250 L700 170 L960 250 L1200 180 L1440 240 L1440 320 L0 320Z" fill="#1a1033"/>
+  </svg>
+
+  <!-- Árbol de cerezo -->
+  <svg class="arbol" viewBox="0 0 700 620" aria-hidden="true">
+    <g fill="#3b2233">
+      <path d="M90 620 C110 520 120 440 170 380 C210 330 260 300 330 280 L340 300 C270 330 230 360 205 400 C175 450 165 530 160 620Z"/>
+      <path d="M200 400 C190 330 150 270 100 230 L112 218 C170 255 215 320 222 390Z"/>
+      <path d="M300 290 C360 230 430 200 520 190 L522 208 C440 222 380 250 318 304Z"/>
+      <path d="M330 282 C340 220 330 160 300 110 L316 102 C352 160 360 225 348 290Z"/>
+      <path d="M450 200 C500 160 560 140 620 140 L620 156 C565 160 515 180 465 214Z"/>
+    </g>
+    <g id="flores"></g>
+  </svg>
+
+  <div class="macaco m2"><svg viewBox="0 0 120 130"><use href="#macaco"/></svg></div>
+  <div class="macaco m1">
+    <span class="bocadillo">¡GANBATTE!</span>
+    <svg viewBox="0 0 120 130"><use href="#macaco"/></svg>
+  </div>
+
+  <div class="hero-contenido">
+    <span class="etiqueta">NUEVA MISIÓN DESBLOQUEADA</span>
+    <h1 id="tituloHero">ANA CLAUDIA</h1>
+    <div class="jp">頑張って、愛しい人</div>
+    <p class="lead">Mi amor, sé que el dengue te está dando una batalla difícil. Pero eres la guerrera más fuerte que conozco, y no estás sola: aquí estamos tú, yo y una tropa de macaquitos cuidándote. <strong>Vamos a ganar esta juntos.</strong></p>
+    <a class="btn" href="#batalla">⚔ COMENZAR BATALLA</a>
+  </div>
+  <div class="scroll-hint">▼ SCROLL ▼</div>
+</section>
+
+<!-- ============ BATALLA ============ -->
+<section class="bloque" id="batalla">
+  <div class="titulo-sec revela">
+    <small>STAGE 01 · JEFE FINAL</small>
+    <h2>Ana Claudia vs. Dengue</h2>
+    <div class="jp">最終決戦</div>
+  </div>
+
+  <div class="panel revela">
+    <div class="arena">
+      <div class="luchador heroina">
+        <div class="sprite" id="spriteHeroina"><svg viewBox="0 0 120 130"><use href="#heroina"/></svg></div>
+        <h3 style="color:var(--sakura)">ANA CLAUDIA</h3>
+        <div class="barra hp" id="hpAna" style="--v:35%"><i></i></div>
+        <div class="num" id="hpAnaNum">HP 35 / 100</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="luchador jefe" id="jefe">
+        <div class="sprite" id="spriteJefe"><svg viewBox="0 0 140 130"><use href="#mosquito"/></svg></div>
+        <h3 style="color:var(--torii)">DENGUE</h3>
+        <div class="barra boss" id="hpJefe" style="--v:100%"><i></i></div>
+        <div class="num" id="hpJefeNum">HP 100 / 100</div>
+      </div>
+    </div>
+
+    <div class="dialogo" aria-live="polite">
+      <span class="quien">MACAQUITO</span>
+      <span id="textoDialogo"></span><span class="cursor"></span>
+    </div>
+
+    <div class="comandos">
+      <button class="cmd" data-ataque="agua"><span class="ico">💧</span><span>HIDRATACIÓN<small>Agua, suero, juguitos</small></span></button>
+      <button class="cmd" data-ataque="descanso"><span class="ico">😴</span><span>DESCANSO<small>Recargar energía</small></span></button>
+      <button class="cmd" data-ataque="amor"><span class="ico">💗</span><span>PODER DEL AMOR<small>Ataque crítico</small></span></button>
+      <button class="cmd" data-ataque="macaco"><span class="ico">🐒</span><span>ABRAZO MACACO<small>Invoca a la tropa</small></span></button>
+    </div>
+
+    <div class="victoria" id="victoria">
+      <h3>★ ¡VICTORIA! ★</h3>
+      <div class="campo-tulipanes" id="tulipanesVictoria" style="height:100px;margin:0 0 1rem"></div>
+      <p>Florecieron los tulipanes 🌷 El dengue no tuvo ninguna oportunidad contra ti. Así va a pasar en la vida real también, mi amor: un día a la vez, cada vez más fuerte. 🌸</p>
+      <p style="margin-top:1rem"><button class="btn oro" id="btnRevancha">↻ JUGAR OTRA VEZ</button></p>
+    </div>
+  </div>
+</section>
+
+<div class="separador"><svg viewBox="0 0 100 60"><use href="#torii"/></svg></div>
+
+<!-- ============ MISIONES ============ -->
+<section class="bloque" id="misiones">
+  <div class="titulo-sec revela">
+    <small>STAGE 02 · MISIONES DIARIAS</small>
+    <h2>Quest Log de Recuperación</h2>
+    <div class="jp">今日のクエスト</div>
+  </div>
+
+  <div class="misiones revela" id="listaMisiones"></div>
+
+  <div class="progreso-misiones revela">
+    <span id="textoProgreso">MISIONES DE HOY: 0 / 6</span>
+    <div class="barra" id="barraMisiones" style="--v:0%"><i></i></div>
+  </div>
+  <p class="nota-medica revela">🩺 La misión principal: seguir siempre las indicaciones de tu médico y avisar enseguida si algo se siente raro. Yo estoy aquí para todo lo demás.</p>
+</section>
+
+<div class="separador"><svg viewBox="0 0 100 60"><use href="#torii"/></svg></div>
+
+<!-- ============ RECUERDOS ============ -->
+<section class="bloque" id="recuerdos">
+  <div class="titulo-sec revela">
+    <small>STAGE 03 · OBJETO LEGENDARIO</small>
+    <h2>El Relicario</h2>
+    <div class="jp">思い出のロケット</div>
+  </div>
+
+  <div class="galeria">
+    <figure class="polaroid revela" data-full="assets/relicario-abierto.webp">
+      <span class="cinta"></span>
+      <img src="assets/relicario-abierto.webp" alt="Relicario de corazón abierto con nuestra foto adentro" loading="lazy">
+      <figcaption>nosotros, siempre ♡</figcaption>
+    </figure>
+    <figure class="polaroid revela" data-full="assets/relicario-puesto.webp">
+      <span class="cinta"></span>
+      <img src="assets/relicario-puesto.webp" alt="Ana Claudia llevando el relicario de corazón" loading="lazy">
+      <figcaption>cerca del corazón</figcaption>
+    </figure>
+  </div>
+
+  <p class="recuerdo-texto revela">
+    <strong>Objeto obtenido: Relicario del Corazón.</strong><br>
+    Efecto: +∞ de amor, protección contra los días difíciles. Cada vez que lo abras, acuérdate de que llevas contigo a alguien que te ama con todo y que está esperando con muchas ganas a que estés bien para seguir llenándolo de recuerdos.
+  </p>
+</section>
+
+<div class="lightbox" id="lightbox"><img alt="" id="lightboxImg"></div>
+
+<div class="separador"><svg viewBox="0 0 100 60"><use href="#torii"/></svg></div>
+
+<!-- ============ EL BESO ============ -->
+<section class="bloque" id="beso">
+  <div class="titulo-sec revela">
+    <small>STAGE 04 · OBRA MAESTRA</small>
+    <h2>Nuestro Beso Dorado</h2>
+    <div class="jp">黄金の口づけ</div>
+  </div>
+
+  <div class="beso-marco revela">
+    <svg viewBox="0 0 600 720" role="img" aria-label="Ilustración dorada de dos enamorados abrazados en un prado de tulipanes, homenaje a la pintura El beso">
+      <defs>
+        <pattern id="mosaico" width="24" height="24" patternUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#c8960f"/>
+          <rect x="1" y="1" width="10" height="10" fill="#e8b923"/><rect x="13" y="13" width="10" height="10" fill="#f5d061"/>
+          <rect x="13" y="1" width="10" height="10" fill="#b8860b"/><rect x="1" y="13" width="10" height="10" fill="#d4a017"/>
+        </pattern>
+        <pattern id="polvo" width="60" height="60" patternUnits="userSpaceOnUse">
+          <rect width="60" height="60" fill="#3b2a10"/>
+          <circle cx="10" cy="12" r="1.6" fill="#f5d061"/><circle cx="40" cy="8" r="1" fill="#f5d061"/>
+          <circle cx="28" cy="36" r="1.4" fill="#e8b923"/><circle cx="52" cy="46" r="1.8" fill="#f5d061"/><circle cx="12" cy="50" r="1" fill="#e8b923"/>
+        </pattern>
+        <!-- manto de él: rectángulos negros y blancos -->
+        <pattern id="mantoEl" width="40" height="56" patternUnits="userSpaceOnUse">
+          <rect width="40" height="56" fill="url(#mosaico)"/>
+          <rect x="4" y="4" width="12" height="26" fill="#1a1033"/><rect x="22" y="22" width="10" height="28" fill="#fff4f6"/>
+          <rect x="6" y="36" width="8" height="14" fill="#8a8a9a"/>
+        </pattern>
+        <!-- vestido de ella: círculos de colores y flores -->
+        <pattern id="vestidoElla" width="44" height="44" patternUnits="userSpaceOnUse">
+          <rect width="44" height="44" fill="#d4a017"/>
+          <circle cx="11" cy="11" r="8" fill="#ff4f79"/><circle cx="11" cy="11" r="4" fill="#ffd166"/>
+          <circle cx="33" cy="33" r="8" fill="#7ad7f0"/><circle cx="33" cy="33" r="3.5" fill="#fff4f6"/>
+          <circle cx="33" cy="10" r="5" fill="#ffb7c5"/><circle cx="10" cy="34" r="5" fill="#8fd694"/>
+        </pattern>
+        <radialGradient id="aura" cx="50%" cy="45%" r="55%">
+          <stop offset="0" stop-color="#f5d061" stop-opacity=".55"/><stop offset="1" stop-color="#f5d061" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="600" height="720" fill="url(#polvo)"/>
+      <rect width="600" height="720" fill="url(#aura)" class="brillo"/>
+
+      <!-- espirales doradas -->
+      <g fill="none" stroke="#f5d061" stroke-width="3" opacity=".7">
+        <path class="espiral" d="M90 120 m0 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0"/>
+        <path class="espiral" d="M510 170 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0"/>
+        <path class="espiral" d="M470 560 a5 5 0 1 1 10 0 a10 10 0 1 1 -20 0 a15 15 0 1 1 30 0"/>
+      </g>
+
+      <!-- prado de flores (con tulipanes) en el borde -->
+      <path d="M0 640 C120 600 220 610 300 600 C400 592 500 610 600 630 L600 720 L0 720Z" fill="#2f6b3a"/>
+      <path d="M0 660 C140 630 260 640 340 632 C440 624 520 640 600 650 L600 720 L0 720Z" fill="#3d8a4b"/>
+      <g id="praoTulipanes"></g>
+
+      <!-- la pareja -->
+      <g class="abrazo">
+        <!-- manto común -->
+        <path d="M200 640 C170 520 180 380 220 270 C250 190 300 150 340 150 C400 150 430 220 430 300 C430 420 410 540 400 640Z" fill="url(#mantoEl)" stroke="#f5d061" stroke-width="4"/>
+        <!-- vestido de ella -->
+        <path d="M250 640 C230 560 240 470 270 400 C300 340 340 330 370 360 C400 400 390 520 380 640Z" fill="url(#vestidoElla)" stroke="#f5d061" stroke-width="3"/>
+        <!-- pies de ella, descalzos al borde del prado -->
+        <ellipse cx="300" cy="646" rx="22" ry="8" fill="#f3d1b7"/>
+        <!-- cabeza de él (de espaldas, cabello oscuro con corona de hojas) -->
+        <path d="M300 170 C300 120 350 100 385 125 C410 145 410 190 392 210 C370 232 320 228 300 200Z" fill="#2a1a12"/>
+        <g fill="#4caf6a"><ellipse cx="320" cy="132" rx="10" ry="5" transform="rotate(-30 320 132)"/><ellipse cx="345" cy="118" rx="10" ry="5"/><ellipse cx="372" cy="122" rx="10" ry="5" transform="rotate(30 372 122)"/></g>
+        <!-- cuello de él -->
+        <path d="M330 215 C325 240 335 255 350 258 L362 222Z" fill="#e8b996"/>
+        <!-- cabeza de ella (inclinada, ojos cerrados) -->
+        <g transform="rotate(-62 300 250)">
+          <ellipse cx="300" cy="250" rx="36" ry="46" fill="#f3d1b7"/>
+          <path d="M268 230 C262 190 300 178 330 196 C346 206 340 230 336 236 C320 214 290 212 268 230Z" fill="#8b3a1a"/>
+          <path d="M282 252 Q290 258 298 252" stroke="#5a2e1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M306 252 Q314 258 322 252" stroke="#5a2e1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="282" cy="266" rx="7" ry="4" fill="#ff8fab" opacity=".6"/><ellipse cx="320" cy="266" rx="7" ry="4" fill="#ff8fab" opacity=".6"/>
+          <path d="M296 282 Q302 286 308 282" stroke="#c4566a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- flores en el cabello -->
+          <circle cx="282" cy="200" r="7" fill="#ff4f79"/><circle cx="300" cy="192" r="6" fill="#ffb347"/><circle cx="318" cy="198" r="7" fill="#ffb7c5"/>
+        </g>
+        <!-- mano de él en la mejilla de ella -->
+        <path d="M262 268 C258 250 270 236 282 240 C292 244 290 262 282 274 C276 282 266 280 262 268Z" fill="#e8b996"/>
+        <!-- mano de ella sobre el hombro de él -->
+        <path d="M370 250 C384 240 400 246 398 260 C396 272 380 276 370 268Z" fill="#f3d1b7"/>
+      </g>
+
+      <!-- pétalos de sakura cayendo sobre el cuadro -->
+      <g fill="#ffb7c5" opacity=".9">
+        <ellipse cx="120" cy="300" rx="6" ry="3" transform="rotate(30 120 300)"/>
+        <ellipse cx="480" cy="340" rx="6" ry="3" transform="rotate(-20 480 340)"/>
+        <ellipse cx="150" cy="470" rx="5" ry="2.5" transform="rotate(60 150 470)"/>
+        <ellipse cx="520" cy="470" rx="5" ry="2.5" transform="rotate(10 520 470)"/>
+      </g>
+    </svg>
+  </div>
+
+  <p class="beso-texto revela">
+    <em>Inspirado en “El beso”, tu cuadro favorito.</em><br>
+    Envueltos en oro, al borde de un prado lleno de tulipanes: así quiero que me esperes cuando esto pase. Con un beso largo, un abrazo que lo cure todo y flores por todas partes.
+  </p>
+
+  <div class="campo-tulipanes revela" id="campoTulipanes" aria-hidden="true"></div>
+</section>
+
+<div class="separador"><svg viewBox="0 0 100 60"><use href="#torii"/></svg></div>
+
+<!-- ============ CANCIÓN ============ -->
+<section class="bloque" id="cancion">
+  <div class="titulo-sec revela">
+    <small>STAGE 05 · BANDA SONORA</small>
+    <h2>Nuestra Canción</h2>
+    <div class="jp">私たちの歌</div>
+  </div>
+
+  <div class="consola revela">
+    <div class="pantalla">
+      <div class="ahora"><span class="ecualizador"><i></i><i></i><i></i><i></i></span> AHORA SONANDO</div>
+      <div class="cancion-titulo"><span id="cancionTitulo">Nuestra canción 💗</span></div>
+      <div class="cancion-artista" id="cancionArtista">para ti, Ana Claudia</div>
+      <iframe src="https://open.spotify.com/embed/track/78ul3KOGtlzi2sKX8XF3Jx?utm_source=generator&theme=0"
+              height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy" title="Nuestra canción en Spotify"></iframe>
+    </div>
+    <div class="controles" aria-hidden="true">
+      <div class="cruceta"></div>
+      <div class="ab"><span>B</span><span>A</span></div>
+    </div>
+    <div class="consola-marca">SAKURA BOY · ♥ EDITION</div>
+  </div>
+</section>
+
+<div class="separador"><svg viewBox="0 0 100 60"><use href="#torii"/></svg></div>
+
+<!-- ============ CARTA ============ -->
+<section class="bloque" id="carta">
+  <div class="titulo-sec revela">
+    <small>STAGE 06 · MENSAJE SECRETO</small>
+    <h2>Para Ti, Mi Amor</h2>
+    <div class="jp">愛の手紙</div>
+  </div>
+
+  <div class="panel carta revela">
+    <p>Ana Claudia:</p>
+    <p>Sé que estos días han sido pesados. Que el cuerpo duele, que el cansancio pesa y que a veces dan ganas de rendirse. Pero quiero que sepas algo: <strong>eres muchísimo más fuerte que esto.</strong></p>
+    <p>Como el cerezo, que pasa el invierno entero sin flores y aun así vuelve a florecer más bonito que nunca, tú también vas a volver a brillar. Esto es solo una temporada, y las temporadas pasan.</p>
+    <p>Toma tu agüita, descansa sin culpa, déjate cuidar. No tienes que ser fuerte todo el tiempo; para eso estoy yo, para sostenerte cuando te canses. Cada hora que pasa es una hora más cerca de verte sonreír otra vez.</p>
+    <p>Y cuando estés bien, te voy a llenar de tulipanes. Uno por cada día que fuiste valiente. 🌷</p>
+    <p>Te amo con todo mi corazón. Te estoy mandando toda mi energía, todas mis fuerzas y todo mi amor. Ya casi, mi guerrera. 🌸</p>
+    <p class="firma">Siempre tuyo <span class="hanko">愛</span></p>
+  </div>
+
+  <div class="energia revela">
+    <p>Toca el corazón para mandarle energía a Ana Claudia</p>
+    <button class="corazon-btn" id="corazonBtn" aria-label="Enviar energía">
+      <svg viewBox="0 0 100 90"><path d="M50 86 C8 58 2 30 18 14 C32 2 46 10 50 22 C54 10 68 2 82 14 C98 30 92 58 50 86Z" fill="#ff8fab" stroke="#fff4f6" stroke-width="4"/></svg>
+    </button>
+    <span class="num" id="contadorEnergia">0</span>
+    <small>dosis de energía enviadas 💗</small>
+  </div>
+</section>
+
+<footer>
+  <div class="continue">CONTINUE? <b>▶ SÍ, SIEMPRE</b></div>
+  <p>Hecho con amor para Ana Claudia · 桜 · Te espero del otro lado de esta batalla</p>
+</footer>
+
+<div class="logro" id="logro"><span class="ico" id="logroIco">🏆</span><div><b id="logroTitulo">LOGRO DESBLOQUEADO</b><span id="logroTexto"></span></div></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Pantalla de inicio ---------- */
+  $('#btnStart').addEventListener('click', () => {
+    $('#inicio').classList.add('fuera');
+    rafaga(60);
+    animarTitulo();
+    setTimeout(() => $('#inicio').remove(), 1200);
+  });
+
+  function animarTitulo(){
+    const h = $('#tituloHero'), t = h.textContent;
+    h.innerHTML = [...t].map((c,i) => c === ' ' ? ' ' : `<span class="letra" style="animation-delay:${.2+i*.06}s">${c}</span>`).join('');
+  }
+
+  /* ---------- Estrellas ---------- */
+  const est = $('#estrellas');
+  for (let i = 0; i < 70; i++){
+    const b = document.createElement('b');
+    b.style.left = Math.random()*100+'%'; b.style.top = Math.random()*55+'%';
+    b.style.animationDelay = (Math.random()*2)+'s';
+    if (Math.random() < .2){ b.style.width = b.style.height = '4px'; b.style.background = '#ffd166'; }
+    est.appendChild(b);
+  }
+
+  /* ---------- Flores del árbol ---------- */
+  const flores = $('#flores');
+  const ramas = [[110,225,70],[175,330,70],[320,110,80],[310,190,70],[520,195,85],[620,148,75],[420,215,70],[250,290,60]];
+  const tonos = ['#ffb7c5','#ff8fab','#ffc9d4','#ffe0e8','#f78fb3'];
+  const tonosTulipan = ['#ff4f79','#ffb347','#ff7eb3','#e63946','#ffd166','#c77dff'];
+  ramas.forEach(([cx,cy,r]) => {
+    for (let i = 0; i < 26; i++){
+      const a = Math.random()*Math.PI*2, d = Math.random()*r;
+      const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx', cx + Math.cos(a)*d);
+      c.setAttribute('cy', cy + Math.sin(a)*d*.7);
+      c.setAttribute('r', 10 + Math.random()*22);
+      c.setAttribute('fill', tonos[Math.floor(Math.random()*tonos.length)]);
+      c.setAttribute('opacity', .75 + Math.random()*.25);
+      flores.appendChild(c);
+    }
+  });
+
+  /* ---------- Pétalos de sakura (canvas) ---------- */
+  const cv = $('#petalos'), ctx = cv.getContext('2d');
+  let W, H, petalos = [];
+  const resize = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
+  addEventListener('resize', resize); resize();
+  const nuevoPetalo = (x, y, rapido) => ({
+    x: x ?? Math.random()*W, y: y ?? -20, s: (6 + Math.random()*8)*devicePixelRatio,
+    vx: (rapido ? (Math.random()-.5)*8 : .4 + Math.random()*1.2)*devicePixelRatio,
+    vy: (rapido ? -Math.random()*6 : .6 + Math.random()*1.1)*devicePixelRatio,
+    r: Math.random()*Math.PI, vr: (Math.random()-.5)*.06, f: Math.random()*Math.PI*2,
+    c: rapido && Math.random() < .45 ? tonosTulipan[Math.floor(Math.random()*tonosTulipan.length)] : tonos[Math.floor(Math.random()*tonos.length)], g: rapido
+  });
+  for (let i = 0; i < (reducido ? 0 : 40); i++){ const p = nuevoPetalo(); p.y = Math.random()*H; petalos.push(p); }
+  function rafaga(n, x = W/2, y = H/2){ if (reducido) return; for (let i = 0; i < n; i++) petalos.push(nuevoPetalo(x, y, true)); }
+  function dibujar(){
+    ctx.clearRect(0,0,W,H);
+    petalos.forEach(p => {
+      p.f += .03; p.x += p.vx + Math.sin(p.f)*.6; p.y += p.vy; p.r += p.vr;
+      if (p.g){ p.vy += .12*devicePixelRatio; p.vx *= .99; }
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.scale(1, Math.abs(Math.cos(p.f))*.6+.4);
+      ctx.fillStyle = p.c; ctx.beginPath();
+      ctx.moveTo(0,-p.s); ctx.bezierCurveTo(p.s*.9,-p.s*.6,p.s*.7,p.s*.6,0,p.s);
+      ctx.bezierCurveTo(-p.s*.7,p.s*.6,-p.s*.9,-p.s*.6,0,-p.s); ctx.fill();
+      ctx.restore();
+    });
+    petalos = petalos.filter(p => p.y < H + 30 && p.x > -60 && p.x < W + 60 || (!p.g && (p.y = -20, p.x = Math.random()*W, true)));
+    requestAnimationFrame(dibujar);
+  }
+  dibujar();
+
+  /* ---------- Tulipanes ---------- */
+  function sembrar(cont, n){
+    cont.innerHTML = '';
+    for (let i = 0; i < n; i++){
+      const color = tonosTulipan[i % tonosTulipan.length];
+      const alto = 70 + Math.random()*30;
+      cont.insertAdjacentHTML('beforeend',
+        `<svg class="tulipan" viewBox="0 0 40 100" style="color:${color};height:${alto}%;transition-delay:${i*.08}s;animation-delay:${-Math.random()*3}s"><use href="#tulipan-sym"/></svg>`);
+    }
+  }
+  sembrar($('#campoTulipanes'), innerWidth < 600 ? 9 : 15);
+  sembrar($('#tulipanesVictoria'), innerWidth < 600 ? 7 : 11);
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('florecido'); o.unobserve(e.target); } }), {threshold:.4})
+    .observe($('#campoTulipanes'));
+  // tulipanes en el prado del cuadro
+  const prado = $('#praoTulipanes');
+  for (let i = 0; i < 22; i++){
+    const x = 10 + i*27 + Math.random()*10, y = 600 + Math.random()*70, s = .35 + Math.random()*.25;
+    prado.insertAdjacentHTML('beforeend',
+      `<use href="#tulipan-sym" x="0" y="0" width="40" height="100" transform="translate(${x} ${y}) scale(${s})" style="color:${tonosTulipan[i%tonosTulipan.length]}"/>`);
+  }
+
+  /* ---------- Revelado al scroll ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }), {threshold:.15});
+  $$('.revela').forEach(el => io.observe(el));
+
+  /* ---------- Logros ---------- */
+  let logroTimer;
+  function logro(ico, titulo, texto){
+    $('#logroIco').textContent = ico; $('#logroTitulo').textContent = titulo; $('#logroTexto').textContent = texto;
+    $('#logro').classList.add('on'); clearTimeout(logroTimer);
+    logroTimer = setTimeout(() => $('#logro').classList.remove('on'), 3200);
+  }
+
+  /* ---------- HP / Nivel global ---------- */
+  let hpAna = 35, hpJefe = 100, nivel = 1, xp = 0;
+  function pintarHP(){
+    $('#hpAna').style.setProperty('--v', hpAna+'%');
+    $('#hudHP').style.setProperty('--v', hpAna+'%');
+    $('#hpAnaNum').textContent = `HP ${hpAna} / 100`;
+    $('#hpJefe').style.setProperty('--v', hpJefe+'%');
+    $('#hpJefeNum').textContent = `HP ${hpJefe} / 100`;
+    $('#hudNivel').textContent = 'LV. ' + String(nivel).padStart(2,'0');
+  }
+  function ganarXP(n){
+    xp += n;
+    while (xp >= 100){ xp -= 100; nivel++; logro('⭐', '¡SUBISTE DE NIVEL!', `Ana Claudia ahora es nivel ${nivel}. ¡Cada día más fuerte!`); }
+    pintarHP();
+  }
+
+  /* ---------- Diálogo con efecto máquina de escribir ---------- */
+  let escribiendo;
+  function decir(txt){
+    const el = $('#textoDialogo'); clearInterval(escribiendo); el.textContent = '';
+    if (reducido){ el.textContent = txt; return; }
+    let i = 0; escribiendo = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(escribiendo); }, 22);
+  }
+  decir('¡Un Dengue salvaje apareció! Pero no te preocupes, Ana Claudia: tienes amor, agua y una tropa de macaquitos de tu lado. ¡Elige tu ataque!');
+
+  /* ---------- Batalla ---------- */
+  const ataques = {
+    agua:     {dano:[10,15], cura:[6,9],  color:'#7ad7f0', frases:[
+      '¡Ana Claudia usó HIDRATACIÓN! Cada vasito de agua es un golpe directo al dengue. 💧',
+      '¡Suero oral activado! Tu cuerpo te lo agradece, mi amor. ¡Es súper efectivo!',
+      '¡Combo de juguitos! El dengue no soporta a una guerrera bien hidratada.']},
+    descanso: {dano:[8,12],  cura:[10,14],color:'#c9b6ff', frases:[
+      'Ana Claudia usó DESCANSO. Zzz... Descansar no es rendirse: es recargar el poder. 😴',
+      '¡Siesta reparadora! Tu cuerpo está trabajando por ti mientras duermes.',
+      'Recuperaste energía. Las guerreras más fuertes saben cuándo descansar.']},
+    amor:     {dano:[18,26], cura:[8,12], color:'#ff8fab', frases:[
+      '¡GOLPE CRÍTICO! El PODER DEL AMOR es devastador. Te amo, te amo, te amo. 💗',
+      '¡Ataque de amor infinito! Te estoy mandando todas mis fuerzas desde aquí.',
+      '¡CRÍTICO! Recuerda: no estás peleando sola, estamos juntos en esto.']},
+    macaco:   {dano:[12,18], cura:[7,10], color:'#ffd166', frases:[
+      '¡La tropa de macaquitos llegó a abrazarte! Ukiki~ ¡El dengue retrocede! 🐒',
+      '¡ABRAZO GRUPAL! Los macaquitos dicen: "¡Ganbatte, Ana Claudia!"',
+      'Un macaquito bebé te trajo su peluche favorito para que te mejores. ¡Súper efectivo!']}
+  };
+  const rnd = ([a,b]) => a + Math.floor(Math.random()*(b-a+1));
+  const usados = new Set();
+
+  function numeroFlotante(sprite, txt, color){
+    const s = document.createElement('span'); s.className = 'dano'; s.textContent = txt; s.style.color = color;
+    sprite.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+
+  $$('.cmd').forEach(b => b.addEventListener('click', () => {
+    if (hpJefe <= 0) return;
+    const a = ataques[b.dataset.ataque], d = rnd(a.dano), c = rnd(a.cura);
+    hpJefe = Math.max(0, hpJefe - d); hpAna = Math.min(100, hpAna + c);
+    usados.add(b.dataset.ataque);
+    decir(a.frases[Math.floor(Math.random()*a.frases.length)]);
+    const jefe = $('#jefe'); jefe.classList.remove('golpe'); void jefe.offsetWidth; jefe.classList.add('golpe');
+    numeroFlotante($('#spriteJefe'), '-'+d, a.color);
+    numeroFlotante($('#spriteHeroina'), '+'+c, '#8fd694');
+    const r = b.getBoundingClientRect();
+    rafaga(14, (r.left + r.width/2)*devicePixelRatio, r.top*devicePixelRatio);
+    ganarXP(d*2);
+    if (usados.size === 4 && !usados.has('logro')){ usados.add('logro'); logro('🎮', 'COMBO MAESTRO', 'Usaste los 4 ataques. ¡Estrategia perfecta!'); }
+    if (hpJefe <= 0) victoria();
+  }));
+
+  function victoria(){
+    $$('.cmd').forEach(b => b.disabled = true);
+    $('#jefe').classList.add('derrotado');
+    hpAna = 100; pintarHP();
+    setTimeout(() => {
+      decir('¡El Dengue fue derrotado! Ana Claudia recuperó todo su HP. ¡Sabía que podías, mi guerrera! 🌸');
+      $('#victoria').classList.add('on');
+      requestAnimationFrame(() => setTimeout(() => $('#tulipanesVictoria').classList.add('florecido'), 50));
+      rafaga(160, W/2, H*.6);
+      logro('🌷', 'JEFE DERROTADO', 'Ana Claudia venció al Dengue y florecieron los tulipanes. ¡Ya casi en la vida real también!');
+    }, 900);
+  }
+  $('#btnRevancha').addEventListener('click', () => {
+    hpJefe = 100; hpAna = Math.max(hpAna - 50, 40);
+    $('#jefe').classList.remove('derrotado','golpe'); $('#victoria').classList.remove('on'); $('#tulipanesVictoria').classList.remove('florecido');
+    $$('.cmd').forEach(b => b.disabled = false); pintarHP();
+    decir('¡El Dengue intentó volver! Pero ya sabes cómo ganarle. ¡A la carga!');
+  });
+
+  /* ---------- Misiones (se guardan por día) ---------- */
+  const misiones = [
+    ['💧','Beber mucha agüita','Agua, suero oral, juguitos naturales. Un vasito cada ratito.',20],
+    ['🛌','Descansar sin culpa','Tu único trabajo hoy es recuperarte. Dormir cuenta como entrenar.',20],
+    ['🩺','Seguir las indicaciones del médico','Medicinas solo las que te indique el doctor.',25],
+    ['🍲','Comer algo rico y suave','Aunque sea poquito: caldito, frutita, lo que se te antoje.',15],
+    ['🌡️','Revisar cómo te sientes','Temperatura y señales; si algo no se siente bien, avisas y vamos.',15],
+    ['🌷','Mirar algo bonito','Una foto nuestra, tulipanes, un cuadro de Klimt... alimentar el alma también cura.',15],
+    ['💌','Recibir un mensaje de amor','Ya cumpliste esta solo por estar aquí. Te amo. 💗',30]
+  ];
+  const hoy = new Date().toISOString().slice(0,10), claveM = 'misiones-'+hoy;
+  let hechas = [];
+  try { hechas = JSON.parse(localStorage.getItem(claveM)) || []; } catch(e){}
+  const lista = $('#listaMisiones');
+  misiones.forEach(([ico,t,d,x],i) => {
+    const el = document.createElement('label');
+    el.className = 'mision' + (hechas.includes(i) ? ' hecha' : '');
+    el.innerHTML = `<span class="check"></span><div><h4>${ico} ${t}</h4><p>${d}</p></div><span class="xp">+${x} XP</span>`;
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      const on = !el.classList.toggle('hecha') ? false : true;
+      hechas = on ? [...hechas, i] : hechas.filter(n => n !== i);
+      try { localStorage.setItem(claveM, JSON.stringify(hechas)); } catch(e){}
+      if (on){ ganarXP(x); const r = el.getBoundingClientRect(); rafaga(12, (r.left+20)*devicePixelRatio, (r.top+20)*devicePixelRatio); }
+      progresoMisiones(on);
+    });
+    lista.appendChild(el);
+  });
+  function progresoMisiones(anunciar){
+    const n = hechas.length;
+    $('#textoProgreso').textContent = `MISIONES DE HOY: ${n} / ${misiones.length}`;
+    $('#barraMisiones').style.setProperty('--v', (n/misiones.length*100)+'%');
+    hpAna = Math.min(100, Math.max(hpAna, 35 + n*10)); pintarHP();
+    if (anunciar && n === misiones.length){ logro('🌸','¡DÍA COMPLETADO!','Todas las misiones de hoy listas. Estoy orgulloso de ti.'); rafaga(120, W/2, H/2); }
+  }
+  progresoMisiones(false);
+
+  /* ---------- Galería / lightbox ---------- */
+  $$('.polaroid').forEach(p => p.addEventListener('click', () => {
+    $('#lightboxImg').src = p.dataset.full; $('#lightboxImg').alt = p.querySelector('img').alt;
+    $('#lightbox').classList.add('on');
+  }));
+  $('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('on'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('#lightbox').classList.remove('on'); });
+  let relicario = false;
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !relicario){ relicario = true; logro('📿','OBJETO LEGENDARIO','Obtuviste: Relicario del Corazón'); } }), {threshold:.4}).observe($('.galeria'));
+
+  /* ---------- Título de la canción (Spotify oEmbed) ---------- */
+  fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/track/78ul3KOGtlzi2sKX8XF3Jx'))
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { if (d.title){ $('#cancionTitulo').textContent = '♪ ' + d.title + ' ♪'; } })
+    .catch(() => {});
+
+  /* ---------- Corazón de energía ---------- */
+  const claveE = 'energia-ana';
+  let energia = +(localStorage.getItem(claveE) || 0);
+  $('#contadorEnergia').textContent = energia;
+  const hitos = {10:'¡10 dosis de amor! Los macaquitos están felices 🐒', 50:'¡50! Energía nivel súper sayajin del amor', 100:'¡100 dosis! Nada puede contra tanto amor 💗'};
+  $('#corazonBtn').addEventListener('click', e => {
+    energia++; $('#contadorEnergia').textContent = energia;
+    try { localStorage.setItem(claveE, energia); } catch(_){}
+    for (let i = 0; i < 5; i++){
+      const m = document.createElement('span'); m.className = 'mini-corazon';
+      m.textContent = ['💗','🌸','💖','🌷','🐒','✨'][Math.floor(Math.random()*6)];
+      m.style.left = (e.clientX || innerWidth/2) - 10 + 'px'; m.style.top = (e.clientY || innerHeight/2) - 10 + 'px';
+      m.style.setProperty('--dx', (Math.random()-.5)*160+'px'); m.style.setProperty('--r', (Math.random()-.5)*90+'deg');
+      document.body.appendChild(m); setTimeout(() => m.remove(), 1400);
+    }
+    hpAna = Math.min(100, hpAna + 1); ganarXP(5);
+    if (hitos[energia]) logro('💗','ENERGÍA ENVIADA', hitos[energia]);
+  });
+
+  pintarHP();
+})();
+</script>
+</body>
+</html>
