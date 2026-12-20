@@ -1,4 +1,4 @@
-# Sakura Quest · Ana Claudia 🌸
+# Chiska Quest · Para Ana Claudia 🌷
 
 Una página para darle fuerzas a Ana Claudia mientras se recupera del dengue.
 
@@ -7,7 +7,7 @@ Una página para darle fuerzas a Ana Claudia mientras se recupera del dengue.
 - Batalla interactiva **Ana Claudia vs. Dengue**: al vencerlo florecen los tulipanes.
 - Misiones diarias de recuperación (se guardan en el navegador).
 - El relicario con nuestras fotos.
-- *Nuestro Beso Dorado*: ilustración inspirada en «El beso» de Klimt, rodeada de tulipanes.
+- «El beso» de Klimt en pixel art: se pinta tocando o arrastrando el dedo, y el progreso se guarda.
 - Fotos reales de Punch con su peluche.
 - «You'll Be in My Heart» de Phil Collins sonando en un reproductor flotante desde que se presiona PRESS START, y una carta.
 
@@ -16,4 +16,4 @@ Para verla, abre `index.html` en el navegador, o publícala con GitHub Pages (Se
 ## La canción
 
 Si pones un archivo `assets/cancion.mp3`, la página lo usa (canción completa y en bucle, sin cuentas).
-Si no está, usa el reproductor de Spotify (completo si hay sesión iniciada en Spotify; si no, 30 segundos).
+Si no está, usa el video de YouTube; si YouTube falla, el reproductor de Spotify (completo si hay sesión iniciada en Spotify; si no, 30 segundos).

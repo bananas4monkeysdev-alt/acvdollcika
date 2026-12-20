@@ -3,30 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ana Claudia · La Guerrera del Sakura</title>
+<title>Chiska Guerrera · Para Ana Claudia</title>
 <meta name="description" content="Una aventura para darle fuerzas a Ana Claudia. ¡Tú puedes, mi amor!">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PALETA · "Sakura Arcade"
+   PALETA · "Rosa Porcelana"
    Noche de Kioto + flor de cerezo + neón retro
    ============================================================ */
 :root{
-  /* PALETA · "Amanecer Hanami"
-     Un cielo que pasa de la noche al amanecer: la recuperación. */
-  --noche:      #10292b;   /* fondo: verde-azulado profundo */
-  --noche-2:    #173b3d;   /* paneles */
-  --ciruela:    #2d5b5a;   /* bordes */
-  --sakura:     #ff9ec0;   /* flor de cerezo */
-  --sakura-2:   #ff6f9f;   /* sakura intenso */
-  --oran:       #ff8a2a;   /* naranja peluche de Punch: acento */
+  /* PALETA · "Rosa Porcelana"
+     Blanco elegante, rosado tenue y un toque de oro. */
+  --noche:      #fff8fa;   /* fondo: blanco rosado */
+  --noche-2:    #ffffff;   /* paneles */
+  --ciruela:    #f1c9d5;   /* bordes rosados */
+  --sakura:     #f7bfd0;   /* rosado tenue */
+  --sakura-2:   #e88aa8;   /* rosado intenso */
+  --oran:       #d9577f;   /* rosa profundo: acento */
   --torii:      #e5484d;   /* rojo del jefe */
-  --oro:        #ffc65c;   /* sol del amanecer, nivel, XP */
-  --matcha:     #7be0a5;   /* vida / HP */
-  --cielo:      #7fd3e6;   /* agua */
-  --crema:      #fff4ea;   /* texto */
+  --oro:        #c9963f;   /* oro: nivel y XP */
+  --matcha:     #7fcf9e;   /* vida / HP */
+  --cielo:      #7fc8e6;   /* agua */
+  --crema:      #4a2c38;   /* texto: ciruela oscuro */
   --tulipan:    #ff4f79;
   --tulipan-2:  #ffb347;
   --tallo:      #4caf6a;
@@ -36,7 +36,7 @@
   --pixel: "Silkscreen", monospace;
   --suave: "Chakra Petch", system-ui, sans-serif;
   --brush: "Caveat", cursive;
-  --sombra-pixel: 4px 4px 0 #061718;
+  --sombra-pixel: 4px 4px 0 #f3c3d2;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -49,7 +49,7 @@ body{
 }
 img{max-width:100%;display:block}
 button{font:inherit;cursor:pointer}
-::selection{background:var(--sakura-2);color:var(--noche)}
+::selection{background:var(--sakura-2);color:var(--crema)}
 
 /* Pétalos (canvas global) */
 #petalos{position:fixed;inset:0;pointer-events:none;z-index:50}
@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer}
 /* Scanlines sutiles para el toque arcade */
 body::after{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
-  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.08) 0 1px,transparent 1px 3px);
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.02) 0 1px,transparent 1px 3px);
   mix-blend-mode:multiply;
 }
 
@@ -67,12 +67,12 @@ body::after{
 #inicio{
   position:fixed;inset:0;z-index:100;
   display:grid;place-items:center;text-align:center;
-  background:radial-gradient(ellipse at 50% 30%,#1f4e4c 0%,var(--noche) 70%);
+  background:radial-gradient(ellipse at 50% 30%,#ffffff 0%,var(--noche) 70%);
   transition:clip-path 1.1s cubic-bezier(.7,0,.2,1);
   clip-path:circle(150% at 50% 50%);
 }
 #inicio.fuera{clip-path:circle(0% at 50% 50%)}
-.foto-punch{display:block;border-radius:50%;object-fit:cover;border:5px solid var(--oran);box-shadow:0 0 0 4px #061718,0 0 40px rgba(255,138,42,.45)}
+.foto-punch{display:block;border-radius:50%;object-fit:cover;border:5px solid var(--oran);box-shadow:0 0 0 4px #fbe3ea,0 0 40px rgba(255,138,42,.45)}
 .inicio-punch{width:clamp(140px,24vw,200px);aspect-ratio:1;margin:0 auto 1rem;object-position:70% 30%;animation:balanceo 3s ease-in-out infinite}
 .viejo-kanji{
   font-family:var(--brush);font-size:clamp(4rem,14vw,9rem);
@@ -80,15 +80,16 @@ body::after{
   line-height:1;animation:latido 2.4s ease-in-out infinite;
 }
 .inicio-sub{font-family:var(--pixel);font-size:0.87rem;color:var(--oro);letter-spacing:.2em;margin:.8rem 0 2.2rem}
-.inicio-titulo{font-family:var(--titulo);font-size:clamp(.9rem,3.4vw,1.6rem);line-height:1.8;margin-bottom:2.4rem;text-shadow:var(--sombra-pixel)}
-.inicio-titulo span{color:var(--sakura)}
+.inicio-titulo{font-family:var(--titulo);font-size:clamp(1.6rem,6vw,2.8rem);line-height:1.3;margin-bottom:2.4rem;text-shadow:3px 3px 0 #f3c3d2}
+.inicio-titulo span{color:var(--oran);display:block;font-size:.8em;margin-top:.3rem}
 .btn-start{
-  font-family:var(--pixel);font-size:1.30rem;color:var(--noche);
+  font-family:var(--pixel);font-size:1.30rem;color:var(--crema);
   background:var(--oro);border:none;padding:1rem 1.6rem;
   box-shadow:0 0 0 4px var(--noche),0 0 0 8px var(--oro),var(--sombra-pixel);
   animation:parpadeo 1.1s steps(2) infinite;
 }
 .btn-start:hover{animation:none;background:var(--sakura)}
+.btn-start{color:#fff!important;background:var(--oran)!important;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--oran),var(--sombra-pixel)!important}
 .inicio-nota{margin-top:2rem;font-size:.85rem;opacity:.7}
 @keyframes parpadeo{50%{opacity:.35}}
 @keyframes latido{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
@@ -99,19 +100,19 @@ body::after{
 .hud{
   position:sticky;top:0;z-index:40;
   display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between;
-  padding:.7rem 1.2rem;background:rgba(16,41,43,.88);backdrop-filter:blur(6px);
+  padding:.7rem 1.2rem;background:rgba(255,248,250,.92);backdrop-filter:blur(6px);
   border-bottom:3px solid var(--ciruela);font-family:var(--pixel);font-size:0.80rem;
 }
-.hud-nombre{color:var(--sakura)}
+.hud-nombre{color:var(--oran)}
 .hud-barra{flex:1;min-width:160px;max-width:420px;display:flex;align-items:center;gap:.6rem}
-.barra{flex:1;height:14px;background:#061718;border:2px solid var(--crema);position:relative;overflow:hidden}
+.barra{flex:1;height:14px;background:#fbe3ea;border:2px solid var(--crema);position:relative;overflow:hidden}
 .barra i{position:absolute;inset:0;width:var(--v,30%);transition:width .8s cubic-bezier(.2,1.4,.4,1)}
 .barra.hp i{background:repeating-linear-gradient(90deg,var(--matcha) 0 10px,#5cc98c 10px 12px)}
 .barra.boss i{background:repeating-linear-gradient(90deg,var(--torii) 0 10px,#b8323a 10px 12px)}
 .hud-nivel{color:var(--oro);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-.xp-mini{display:inline-block;width:60px;height:6px;background:#061718;border:1px solid var(--oro);position:relative}
+.xp-mini{display:inline-block;width:60px;height:6px;background:#fbe3ea;border:1px solid var(--oro);position:relative}
 .xp-mini i{position:absolute;inset:0;width:0;background:var(--oro);transition:width .6s}
-.como-nivel{margin-top:1.2rem;font-size:.95rem;background:#061718;border:2px dashed var(--ciruela);padding:.9rem 1rem}
+.como-nivel{margin-top:1.2rem;font-size:.95rem;background:#fbe3ea;border:2px dashed var(--ciruela);padding:.9rem 1rem}
 .como-nivel summary{cursor:pointer;font-family:var(--pixel);font-size:.8rem;color:var(--oro)}
 .como-nivel ul{margin:.6rem 0 0 1.2rem}
 .como-nivel li{margin:.2rem 0}
@@ -128,27 +129,27 @@ body::after{
   display:grid;place-items:center;text-align:center;padding:6rem 1.2rem 10rem;
   background:
     radial-gradient(ellipse at 70% 88%,rgba(255,198,92,.55) 0,transparent 45%),
-    linear-gradient(to bottom,#10292b 0%,#1f4e4c 38%,#5f8a7c 58%,#f3a37a 80%,#ffd29a 100%);
+    linear-gradient(to bottom,#ffffff 0%,#fff4f7 40%,#fde2ea 72%,#f8c8d6 100%);
 }
 .luna{position:absolute;bottom:14%;right:calc(30% - 90px);width:180px;height:180px;border-radius:50%;
-  background:radial-gradient(circle at 50% 40%,#fff6dc,#ffc65c 70%);box-shadow:0 0 90px 30px rgba(255,198,92,.45);
+  background:radial-gradient(circle at 50% 40%,#fffaf0,#ffd9b8 70%);box-shadow:0 0 90px 30px rgba(255,200,180,.45);
   animation:sale 3s ease-out both}
 @keyframes sale{from{transform:translateY(80px);opacity:.3}}
 .estrellas{position:absolute;inset:0;pointer-events:none}
-.estrellas{-webkit-mask:linear-gradient(#000 20%,transparent 50%);mask:linear-gradient(#000 20%,transparent 50%)}
+.estrellas{display:none;-webkit-mask:linear-gradient(#000 20%,transparent 50%);mask:linear-gradient(#000 20%,transparent 50%)}
 .estrellas b{position:absolute;width:3px;height:3px;background:#fff;animation:titila 2s steps(2) infinite}
 @keyframes titila{50%{opacity:.2}}
 .montes{position:absolute;bottom:0;left:0;width:100%;height:auto}
 .arbol{position:absolute;bottom:0;left:-4%;width:min(62vw,720px);height:auto;transform-origin:bottom left;animation:mece 7s ease-in-out infinite}
 @keyframes mece{50%{transform:rotate(-.8deg)}}
-.hero-contenido{position:relative;z-index:3;max-width:780px;padding:2rem 1.6rem;background:rgba(16,41,43,.62);backdrop-filter:blur(4px);border:3px solid rgba(255,183,197,.35);box-shadow:var(--sombra-pixel)}
+.hero-contenido{position:relative;z-index:3;max-width:780px;padding:2rem 1.6rem;background:rgba(255,255,255,.8);backdrop-filter:blur(4px);border:3px solid rgba(255,183,197,.35);box-shadow:var(--sombra-pixel)}
 .etiqueta{
-  display:inline-block;font-family:var(--pixel);font-size:0.80rem;color:var(--noche);
+  display:inline-block;font-family:var(--pixel);font-size:0.80rem;color:var(--crema);
   background:var(--sakura);padding:.5rem .8rem;margin-bottom:1.4rem;box-shadow:var(--sombra-pixel)
 }
 .hero h1{
   font-family:var(--titulo);font-size:clamp(1.4rem,5.4vw,3.2rem);line-height:1.5;
-  text-shadow:4px 4px 0 var(--oran),8px 8px 0 #061718;margin-bottom:1rem;letter-spacing:.02em
+  text-shadow:4px 4px 0 var(--oran),8px 8px 0 #fbe3ea;margin-bottom:1rem;letter-spacing:.02em
 }
 .hero h1 .letra{display:inline-block;animation:salto .6s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes salto{from{transform:translateY(-60px) scale(.4);opacity:0}}
@@ -156,11 +157,11 @@ body::after{
 .hero p.lead{font-size:clamp(1.05rem,2.3vw,1.35rem);max-width:600px;margin:0 auto 2rem;opacity:.95}
 .btn{
   display:inline-flex;align-items:center;gap:.6rem;font-family:var(--pixel);font-size:1.01rem;
-  padding:1rem 1.3rem;border:none;color:var(--noche);background:var(--sakura);
+  padding:1rem 1.3rem;border:none;color:var(--crema);background:var(--sakura);
   box-shadow:0 0 0 3px var(--noche),var(--sombra-pixel);transition:transform .15s,box-shadow .15s;text-decoration:none
 }
-.btn:hover{transform:translate(-2px,-2px);box-shadow:0 0 0 3px var(--noche),6px 6px 0 #061718}
-.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 3px var(--noche),1px 1px 0 #061718}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:0 0 0 3px var(--noche),6px 6px 0 #fbe3ea}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 3px var(--noche),1px 1px 0 #fbe3ea}
 .btn.oro{background:var(--oro)}
 
 /* Macacos en el hero */
@@ -173,10 +174,10 @@ body::after{
 @keyframes balanceo{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-6px)}}
 .bocadillo{
   position:absolute;bottom:100%;right:30%;white-space:nowrap;font-family:var(--pixel);font-size:0.72rem;
-  background:var(--crema);color:var(--noche);padding:.5rem .6rem;border:2px solid var(--noche);
+  background:#fff;color:var(--crema);padding:.5rem .6rem;border:2px solid var(--oran);
   animation:flota 2s ease-in-out infinite
 }
-.bocadillo::after{content:"";position:absolute;top:100%;right:20%;border:6px solid transparent;border-top-color:var(--noche)}
+.bocadillo::after{content:"";position:absolute;top:100%;right:20%;border:6px solid transparent;border-top-color:var(--oran)}
 @keyframes flota{50%{transform:translateY(-5px)}}
 .scroll-hint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:5;font-family:var(--pixel);font-size:0.72rem;opacity:.8;animation:flota 1.6s infinite}
 
@@ -191,7 +192,7 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 
 .panel{
   background:var(--noche-2);border:4px solid var(--crema);
-  box-shadow:0 0 0 4px var(--noche),0 0 0 8px var(--ciruela),10px 10px 0 8px #061718;
+  box-shadow:0 0 0 4px var(--noche),0 0 0 8px var(--ciruela),10px 10px 0 8px #fbe3ea;
   padding:1.6rem;position:relative
 }
 
@@ -219,16 +220,16 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 .jefe.derrotado svg{animation:derrota 1.4s forwards}
 @keyframes derrota{to{transform:translateY(40px) rotate(180deg) scale(.2);opacity:0}}
 .dano{position:absolute;top:10%;left:50%;font-family:var(--titulo);font-size:1rem;pointer-events:none;
-  text-shadow:2px 2px 0 #061718;animation:dano 1s ease-out forwards}
+  text-shadow:2px 2px 0 #fbe3ea;animation:dano 1s ease-out forwards}
 @keyframes dano{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(-50%,-70px) scale(1.3);opacity:0}}
 
 .dialogo{
-  background:#061718;border:3px solid var(--crema);padding:1.1rem 1.2rem;min-height:5.5rem;
+  background:#fbe3ea;border:3px solid var(--crema);padding:1.1rem 1.2rem;min-height:5.5rem;
   font-size:1.05rem;position:relative;margin-bottom:1.4rem
 }
 .dialogo.con-avatar{padding-left:6.4rem}
 .dialogo .avatar{position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:72px;aspect-ratio:1;border-width:3px;object-position:88% 28%}
-.dialogo .quien{position:absolute;top:-.9rem;left:1rem;background:var(--sakura);color:var(--noche);font-family:var(--pixel);font-size:0.72rem;padding:.35rem .6rem}
+.dialogo .quien{position:absolute;top:-.9rem;left:1rem;background:var(--sakura);color:var(--crema);font-family:var(--pixel);font-size:0.72rem;padding:.35rem .6rem}
 .dialogo .cursor{display:inline-block;width:.6em;height:1em;background:var(--oro);vertical-align:-2px;margin-left:2px;animation:parpadeo .8s steps(2) infinite}
 .comandos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem}
 .cmd{
@@ -238,7 +239,7 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 }
 .cmd .ico{font-size:1.4rem;line-height:1}
 .cmd small{display:block;font-family:var(--suave);font-size:.8rem;opacity:.7;margin-top:.2rem}
-.cmd:hover{border-color:var(--sakura);transform:translateY(-3px);background:#1d4a4b}
+.cmd:hover{border-color:var(--sakura);transform:translateY(-3px);background:#fff0f4}
 .cmd:hover::before{content:"▶";color:var(--oro);margin-right:-.3rem}
 .cmd:disabled{opacity:.4;pointer-events:none}
 
@@ -261,8 +262,8 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 }
 .mision:hover{border-color:var(--sakura);transform:rotate(-.5deg) scale(1.02)}
 .mision input{display:none}
-.check{flex:none;width:28px;height:28px;border:3px solid var(--crema);display:grid;place-items:center;font-family:var(--pixel);font-size:1.01rem;color:var(--noche);background:#061718;transition:.2s}
-.mision.hecha{border-color:var(--matcha);background:#1d4434}
+.check{flex:none;width:28px;height:28px;border:3px solid var(--crema);display:grid;place-items:center;font-family:var(--pixel);font-size:1.01rem;color:var(--crema);background:#fbe3ea;transition:.2s}
+.mision.hecha{border-color:var(--matcha);background:#eaf8ef}
 .mision.hecha .check{background:var(--matcha)}
 .mision.hecha .check::after{content:"✓"}
 .mision h4{font-family:var(--pixel);font-size:0.87rem;line-height:1.7;margin-bottom:.3rem}
@@ -278,8 +279,8 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
    ============================================================ */
 .galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:3rem;align-items:start;max-width:860px;margin:0 auto}
 .polaroid{
-  background:var(--crema);padding:.9rem .9rem 3.6rem;color:var(--noche);position:relative;cursor:zoom-in;
-  box-shadow:0 20px 40px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,1.4,.4,1)
+  background:#fff;padding:.9rem .9rem 3.6rem;color:var(--crema);position:relative;cursor:zoom-in;
+  box-shadow:0 20px 40px rgba(217,87,127,.25);transition:transform .5s cubic-bezier(.2,1.4,.4,1)
 }
 .polaroid:nth-child(1){transform:rotate(-4deg)}
 .polaroid:nth-child(2){transform:rotate(3.5deg);margin-top:3rem}
@@ -301,17 +302,32 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 .beso-marco{
   max-width:620px;margin:0 auto;padding:14px;position:relative;
   background:repeating-conic-gradient(from 45deg,var(--klimt) 0 25%,#a87b0c 0 50%) 0 0/18px 18px;
-  box-shadow:0 0 0 4px #061718,0 0 60px rgba(245,208,97,.35),14px 14px 0 4px #061718
+  box-shadow:0 0 0 4px #fbe3ea,0 0 60px rgba(245,208,97,.35),14px 14px 0 4px #fbe3ea
 }
-.beso-marco svg{display:block;width:100%;height:auto;background:#061718}
+.beso-marco svg{display:block;width:100%;height:auto;background:#fbe3ea}
 .brillo{animation:brillo 4s ease-in-out infinite}
 @keyframes brillo{50%{opacity:.55}}
 .espiral{transform-box:fill-box;transform-origin:center;animation:gira 18s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 .abrazo{transform-box:fill-box;transform-origin:50% 100%;animation:abrazo 6s ease-in-out infinite}
 @keyframes abrazo{50%{transform:scale(1.015) rotate(-.6deg)}}
+.lienzo-zona{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.4rem;align-items:center;max-width:980px;margin:0 auto}
+.lienzo-marco{position:relative;padding:12px;justify-self:center;
+  background:repeating-conic-gradient(from 45deg,var(--klimt) 0 25%,#b8860b 0 50%) 0 0/16px 16px;
+  box-shadow:0 0 0 4px #fff,0 0 0 7px var(--ciruela),0 20px 50px rgba(201,150,63,.35)}
+#lienzo{display:block;touch-action:none;cursor:crosshair;image-rendering:pixelated;background:#fff}
+#besoOriginal{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:cover;opacity:0;pointer-events:none;transition:opacity .5s}
+.lienzo-marco.original #besoOriginal{opacity:1}
+.lienzo-info h3{font-family:var(--titulo);font-size:clamp(1.3rem,3vw,1.8rem);margin-bottom:.6rem;color:var(--oran)}
+.lienzo-progreso{font-family:var(--pixel);font-size:.8rem;margin:1.2rem 0}
+.lienzo-progreso .barra{height:16px;margin-top:.5rem}
+.lienzo-progreso .barra i{background:repeating-linear-gradient(90deg,var(--klimt) 0 10px,var(--klimt-2) 10px 12px)}
+.lienzo-botones{display:flex;flex-wrap:wrap;gap:.8rem}
+.lienzo-botones .btn{font-size:.85rem;padding:.8rem 1rem}
+.lienzo-final{margin-top:1.2rem;padding:1rem;border:3px dashed var(--klimt);background:#fffaf0;animation:aparece .8s cubic-bezier(.2,1.6,.4,1)}
+@media (max-width:760px){.lienzo-zona{grid-template-columns:1fr;gap:1.6rem}}
 .beso-texto{max-width:680px;margin:2.6rem auto 0;text-align:center;font-size:1.12rem}
-.beso-texto em{font-family:var(--brush);color:var(--klimt-2);font-style:normal;font-size:1.3rem}
+.beso-texto em{font-family:var(--brush);color:#a87410;font-style:normal;font-size:1.3rem}
 
 /* Tulipanes que florecen */
 .campo-tulipanes{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,1.5vw,18px);height:130px;margin-top:2rem;overflow:hidden}
@@ -325,9 +341,9 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
    ============================================================ */
 .consola{
   max-width:560px;margin:0 auto;padding:2rem 1.6rem 2.4rem;border-radius:22px 22px 60px 22px;
-  background:linear-gradient(160deg,#ffd0b0,#ff9ec0);box-shadow:inset -6px -6px 0 rgba(0,0,0,.12),0 25px 50px rgba(0,0,0,.5);color:var(--noche)
+  background:linear-gradient(160deg,#ffd0b0,#ff9ec0);box-shadow:inset -6px -6px 0 rgba(0,0,0,.08),0 25px 50px rgba(217,87,127,.25);color:var(--crema)
 }
-.pantalla{background:#061718;border-radius:8px;padding:1rem;box-shadow:inset 0 0 0 6px #22484a}
+.pantalla{background:#fbe3ea;border-radius:8px;padding:1rem;box-shadow:inset 0 0 0 6px #f1c9d5}
 .ahora{font-family:var(--pixel);font-size:0.72rem;color:var(--matcha);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
 .ecualizador{display:inline-flex;gap:2px;height:12px;align-items:flex-end}
 .ecualizador i{width:3px;background:var(--matcha);animation:eq .9s ease-in-out infinite}
@@ -340,7 +356,7 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 .pantalla iframe{width:100%;border:0;border-radius:12px;display:block}
 .controles{display:flex;justify-content:space-between;align-items:center;margin-top:1.6rem}
 .cruceta{width:74px;height:74px;position:relative}
-.cruceta::before,.cruceta::after{content:"";position:absolute;background:#173b3d;border-radius:4px}
+.cruceta::before,.cruceta::after{content:"";position:absolute;background:#b9708a;border-radius:4px}
 .cruceta::before{left:26px;top:0;width:22px;height:74px}
 .cruceta::after{top:26px;left:0;height:22px;width:74px}
 .ab{display:flex;gap:.8rem;transform:rotate(-20deg)}
@@ -366,7 +382,7 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
 .mini-corazon{position:fixed;pointer-events:none;z-index:80;font-size:1.4rem;animation:sube 1.4s ease-out forwards}
 @keyframes sube{to{transform:translate(var(--dx),-160px) rotate(var(--r)) scale(.4);opacity:0}}
 
-footer{text-align:center;padding:4rem 1.2rem 5rem;background:linear-gradient(to bottom,transparent,#061718)}
+footer{text-align:center;padding:4rem 1.2rem 5rem;background:linear-gradient(to bottom,transparent,#fbe3ea)}
 footer .continue{font-family:var(--titulo);font-size:clamp(.8rem,2.5vw,1.2rem);margin-bottom:1rem}
 footer .continue b{color:var(--oro);animation:parpadeo 1s steps(2) infinite}
 footer p{opacity:.75}
@@ -382,9 +398,11 @@ footer p{opacity:.75}
 .musica-barra .tit{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--crema)}
 .musica-barra button{background:none;border:2px solid var(--oran);color:var(--oran);font-family:var(--pixel);font-size:.7rem;
   min-width:34px;height:30px;padding:0 .4rem}
-.musica-barra button:hover{background:var(--oran);color:var(--noche)}
+.musica-barra button:hover{background:var(--oran);color:var(--crema)}
 .musica-cuerpo{padding:0 .5rem .5rem}
-.musica-cuerpo iframe{display:block;width:100%;border:0;border-radius:12px}
+.musica-cuerpo iframe{display:block;width:100%;border:0;border-radius:10px}
+#ytCaja{aspect-ratio:16/9}
+#ytCaja iframe{height:100%}
 .musica.mini .musica-cuerpo{height:0;overflow:hidden;padding:0}
 .musica.pausa .ecualizador i{animation-play-state:paused}
 .btn-musica{margin-top:1rem;width:100%;justify-content:center}
@@ -470,8 +488,8 @@ footer p{opacity:.75}
 <div id="inicio" role="dialog" aria-label="Pantalla de inicio">
   <div>
     <img class="foto-punch inicio-punch" src="assets/punch-abrazo.webp" alt="Punch abrazando a su peluche de orangután">
-    <div class="inicio-sub">SAKURA QUEST · 2026</div>
-    <div class="inicio-titulo">ANA CLAUDIA<br><span>La Guerrera del Sakura</span></div>
+    <div class="inicio-sub">CHISKA QUEST · 2026</div>
+    <div class="inicio-titulo">ANA CLAUDIA<br><span>Chiska Guerrera</span></div>
     <button class="btn-start" id="btnStart">▶ PRESS START</button>
     <p class="inicio-nota">Una aventura hecha con todo mi amor, solo para ti 💗</p>
   </div>
@@ -494,13 +512,13 @@ footer p{opacity:.75}
 
   <!-- Montañas -->
   <svg class="montes" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 220 L180 120 L320 200 L520 80 L700 210 L900 110 L1080 200 L1260 100 L1440 190 L1440 320 L0 320Z" fill="#3d6b66" opacity=".85"/>
-    <path d="M0 260 L240 190 L460 250 L700 170 L960 250 L1200 180 L1440 240 L1440 320 L0 320Z" fill="#10292b"/>
+    <path d="M0 220 L180 120 L320 200 L520 80 L700 210 L900 110 L1080 200 L1260 100 L1440 190 L1440 320 L0 320Z" fill="#f6d3de" opacity=".9"/>
+    <path d="M0 260 L240 190 L460 250 L700 170 L960 250 L1200 180 L1440 240 L1440 320 L0 320Z" fill="#eebccb"/>
   </svg>
 
   <!-- Árbol de cerezo -->
   <svg class="arbol" viewBox="0 0 700 620" aria-hidden="true">
-    <g fill="#3a2a24">
+    <g fill="#8a5a63">
       <path d="M90 620 C110 520 120 440 170 380 C210 330 260 300 330 280 L340 300 C270 330 230 360 205 400 C175 450 165 530 160 620Z"/>
       <path d="M200 400 C190 330 150 270 100 230 L112 218 C170 255 215 320 222 390Z"/>
       <path d="M300 290 C360 230 430 200 520 190 L522 208 C440 222 380 250 318 304Z"/>
@@ -536,7 +554,7 @@ footer p{opacity:.75}
     <div class="arena">
       <div class="luchador heroina">
         <div class="sprite" id="spriteHeroina"><svg viewBox="0 0 120 130"><use href="#heroina"/></svg></div>
-        <h3 style="color:var(--sakura)">ANA CLAUDIA</h3>
+        <h3 style="color:var(--oran)">ANA CLAUDIA</h3>
         <div class="barra hp" id="hpAna" style="--v:35%"><i></i></div>
         <div class="num" id="hpAnaNum">HP 35 / 100</div>
       </div>
@@ -639,95 +657,29 @@ footer p{opacity:.75}
     <h2>Nuestro Beso Dorado</h2>
   </div>
 
-  <div class="beso-marco revela">
-    <svg viewBox="0 0 600 720" role="img" aria-label="Ilustración dorada de dos enamorados abrazados en un prado de tulipanes, homenaje a la pintura El beso">
-      <defs>
-        <pattern id="mosaico" width="24" height="24" patternUnits="userSpaceOnUse">
-          <rect width="24" height="24" fill="#c8960f"/>
-          <rect x="1" y="1" width="10" height="10" fill="#e8b923"/><rect x="13" y="13" width="10" height="10" fill="#f5d061"/>
-          <rect x="13" y="1" width="10" height="10" fill="#b8860b"/><rect x="1" y="13" width="10" height="10" fill="#d4a017"/>
-        </pattern>
-        <pattern id="polvo" width="60" height="60" patternUnits="userSpaceOnUse">
-          <rect width="60" height="60" fill="#3b2a10"/>
-          <circle cx="10" cy="12" r="1.6" fill="#f5d061"/><circle cx="40" cy="8" r="1" fill="#f5d061"/>
-          <circle cx="28" cy="36" r="1.4" fill="#e8b923"/><circle cx="52" cy="46" r="1.8" fill="#f5d061"/><circle cx="12" cy="50" r="1" fill="#e8b923"/>
-        </pattern>
-        <!-- manto de él: rectángulos negros y blancos -->
-        <pattern id="mantoEl" width="40" height="56" patternUnits="userSpaceOnUse">
-          <rect width="40" height="56" fill="url(#mosaico)"/>
-          <rect x="4" y="4" width="12" height="26" fill="#1a1033"/><rect x="22" y="22" width="10" height="28" fill="#fff4f6"/>
-          <rect x="6" y="36" width="8" height="14" fill="#8a8a9a"/>
-        </pattern>
-        <!-- vestido de ella: círculos de colores y flores -->
-        <pattern id="vestidoElla" width="44" height="44" patternUnits="userSpaceOnUse">
-          <rect width="44" height="44" fill="#d4a017"/>
-          <circle cx="11" cy="11" r="8" fill="#ff4f79"/><circle cx="11" cy="11" r="4" fill="#ffd166"/>
-          <circle cx="33" cy="33" r="8" fill="#7ad7f0"/><circle cx="33" cy="33" r="3.5" fill="#fff4f6"/>
-          <circle cx="33" cy="10" r="5" fill="#ffb7c5"/><circle cx="10" cy="34" r="5" fill="#8fd694"/>
-        </pattern>
-        <radialGradient id="aura" cx="50%" cy="45%" r="55%">
-          <stop offset="0" stop-color="#f5d061" stop-opacity=".55"/><stop offset="1" stop-color="#f5d061" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-
-      <rect width="600" height="720" fill="url(#polvo)"/>
-      <rect width="600" height="720" fill="url(#aura)" class="brillo"/>
-
-      <!-- espirales doradas -->
-      <g fill="none" stroke="#f5d061" stroke-width="3" opacity=".7">
-        <path class="espiral" d="M90 120 m0 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0"/>
-        <path class="espiral" d="M510 170 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0"/>
-        <path class="espiral" d="M470 560 a5 5 0 1 1 10 0 a10 10 0 1 1 -20 0 a15 15 0 1 1 30 0"/>
-      </g>
-
-      <!-- prado de flores (con tulipanes) en el borde -->
-      <path d="M0 640 C120 600 220 610 300 600 C400 592 500 610 600 630 L600 720 L0 720Z" fill="#2f6b3a"/>
-      <path d="M0 660 C140 630 260 640 340 632 C440 624 520 640 600 650 L600 720 L0 720Z" fill="#3d8a4b"/>
-      <g id="praoTulipanes"></g>
-
-      <!-- la pareja -->
-      <g class="abrazo">
-        <!-- manto común -->
-        <path d="M200 640 C170 520 180 380 220 270 C250 190 300 150 340 150 C400 150 430 220 430 300 C430 420 410 540 400 640Z" fill="url(#mantoEl)" stroke="#f5d061" stroke-width="4"/>
-        <!-- vestido de ella -->
-        <path d="M250 640 C230 560 240 470 270 400 C300 340 340 330 370 360 C400 400 390 520 380 640Z" fill="url(#vestidoElla)" stroke="#f5d061" stroke-width="3"/>
-        <!-- pies de ella, descalzos al borde del prado -->
-        <ellipse cx="300" cy="646" rx="22" ry="8" fill="#f3d1b7"/>
-        <!-- cabeza de él (de espaldas, cabello oscuro con corona de hojas) -->
-        <path d="M300 170 C300 120 350 100 385 125 C410 145 410 190 392 210 C370 232 320 228 300 200Z" fill="#2a1a12"/>
-        <g fill="#4caf6a"><ellipse cx="320" cy="132" rx="10" ry="5" transform="rotate(-30 320 132)"/><ellipse cx="345" cy="118" rx="10" ry="5"/><ellipse cx="372" cy="122" rx="10" ry="5" transform="rotate(30 372 122)"/></g>
-        <!-- cuello de él -->
-        <path d="M330 215 C325 240 335 255 350 258 L362 222Z" fill="#e8b996"/>
-        <!-- cabeza de ella (inclinada, ojos cerrados) -->
-        <g transform="rotate(-62 300 250)">
-          <ellipse cx="300" cy="250" rx="36" ry="46" fill="#f3d1b7"/>
-          <path d="M268 230 C262 190 300 178 330 196 C346 206 340 230 336 236 C320 214 290 212 268 230Z" fill="#8b3a1a"/>
-          <path d="M282 252 Q290 258 298 252" stroke="#5a2e1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M306 252 Q314 258 322 252" stroke="#5a2e1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <ellipse cx="282" cy="266" rx="7" ry="4" fill="#ff8fab" opacity=".6"/><ellipse cx="320" cy="266" rx="7" ry="4" fill="#ff8fab" opacity=".6"/>
-          <path d="M296 282 Q302 286 308 282" stroke="#c4566a" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <!-- flores en el cabello -->
-          <circle cx="282" cy="200" r="7" fill="#ff4f79"/><circle cx="300" cy="192" r="6" fill="#ffb347"/><circle cx="318" cy="198" r="7" fill="#ffb7c5"/>
-        </g>
-        <!-- mano de él en la mejilla de ella -->
-        <path d="M262 268 C258 250 270 236 282 240 C292 244 290 262 282 274 C276 282 266 280 262 268Z" fill="#e8b996"/>
-        <!-- mano de ella sobre el hombro de él -->
-        <path d="M370 250 C384 240 400 246 398 260 C396 272 380 276 370 268Z" fill="#f3d1b7"/>
-      </g>
-
-      <!-- pétalos de sakura cayendo sobre el cuadro -->
-      <g fill="#ffb7c5" opacity=".9">
-        <ellipse cx="120" cy="300" rx="6" ry="3" transform="rotate(30 120 300)"/>
-        <ellipse cx="480" cy="340" rx="6" ry="3" transform="rotate(-20 480 340)"/>
-        <ellipse cx="150" cy="470" rx="5" ry="2.5" transform="rotate(60 150 470)"/>
-        <ellipse cx="520" cy="470" rx="5" ry="2.5" transform="rotate(10 520 470)"/>
-      </g>
-    </svg>
+  <div class="lienzo-zona revela">
+    <div class="lienzo-marco">
+      <canvas id="lienzo" aria-label="Lienzo de pixel art para pintar El beso"></canvas>
+      <img id="besoOriginal" src="assets/el-beso.webp" alt="El beso, de Gustav Klimt">
+    </div>
+    <div class="lienzo-info">
+      <h3>Píntalo tú, píxel a píxel</h3>
+      <p>Pasa el dedo o el mouse sobre el lienzo para ir llenando de color «El beso». Poquito a poquito, como te vas recuperando tú. 🌷</p>
+      <div class="lienzo-progreso"><span id="pctBeso">0%</span> pintado
+        <div class="barra" id="barraBeso" style="--v:0%"><i></i></div>
+      </div>
+      <div class="lienzo-botones">
+        <button class="btn" id="pincelMagico">✨ Pincel mágico</button>
+        <button class="btn oro" id="verOriginal">👁 Ver el original</button>
+        <button class="btn" id="borrarBeso">↺ Empezar de nuevo</button>
+      </div>
+      <p class="lienzo-final" id="besoFinal" hidden>¡Obra maestra completada! Así como este cuadro, poquito a poquito vuelves a llenarte de color. Te amo, Chiska. 💗</p>
+    </div>
   </div>
 
   <p class="beso-texto revela">
-    <em>Inspirado en “El beso”, tu cuadro favorito.</em><br>
-    Envueltos en oro, al borde de un prado lleno de tulipanes: así quiero que me esperes cuando esto pase. Con un beso largo, un abrazo que lo cure todo y flores por todas partes.
+    <em>«El beso», de Gustav Klimt: tu cuadro favorito.</em><br>
+    Envueltos en oro, al borde de un prado de flores: así quiero que me esperes cuando esto pase. Con un beso largo, un abrazo que lo cure todo y tulipanes por todas partes.
   </p>
 
   <div class="campo-tulipanes revela" id="campoTulipanes" aria-hidden="true"></div>
@@ -754,7 +706,7 @@ footer p{opacity:.75}
       <div class="cruceta"></div>
       <div class="ab"><span>B</span><span>A</span></div>
     </div>
-    <div class="consola-marca">SAKURA BOY · ♥ EDITION</div>
+    <div class="consola-marca">CHISKA · ♥ EDITION</div>
   </div>
 </section>
 
@@ -799,7 +751,7 @@ footer p{opacity:.75}
     <button id="musicaPlay" aria-label="Reproducir o pausar">▶</button>
     <button id="musicaMini" aria-label="Minimizar reproductor">–</button>
   </div>
-  <div class="musica-cuerpo"><div id="spotifyPlayer"></div></div>
+  <div class="musica-cuerpo"><div id="ytCaja"><div id="ytPlayer"></div></div><div id="spCaja" hidden><div id="spotifyPlayer"></div></div></div>
 </div>
 
 <div class="logro" id="logro"><span class="ico" id="logroIco">🏆</span><div><b id="logroTitulo">LOGRO DESBLOQUEADO</b><span id="logroTexto"></span></div></div>
@@ -836,7 +788,7 @@ footer p{opacity:.75}
   /* ---------- Flores del árbol ---------- */
   const flores = $('#flores');
   const ramas = [[110,225,70],[175,330,70],[320,110,80],[310,190,70],[520,195,85],[620,148,75],[420,215,70],[250,290,60]];
-  const tonos = ['#ff9ec0','#ff6f9f','#ffc2d6','#ffe3ec','#ff86b0'];
+  const tonos = ['#f7bfd0','#e88aa8','#f4a6bd','#fcd5e1','#d9577f'];
   const tonosTulipan = ['#ff4f79','#ffb347','#ff7eb3','#e63946','#ffd166','#c77dff'];
   ramas.forEach(([cx,cy,r]) => {
     for (let i = 0; i < 26; i++){
@@ -895,12 +847,76 @@ footer p{opacity:.75}
   sembrar($('#tulipanesVictoria'), innerWidth < 600 ? 7 : 11);
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('florecido'); o.unobserve(e.target); } }), {threshold:.4})
     .observe($('#campoTulipanes'));
-  // tulipanes en el prado del cuadro
-  const prado = $('#praoTulipanes');
-  for (let i = 0; i < 22; i++){
-    const x = 10 + i*27 + Math.random()*10, y = 600 + Math.random()*70, s = .35 + Math.random()*.25;
-    prado.insertAdjacentHTML('beforeend',
-      `<use href="#tulipan-sym" x="0" y="0" width="40" height="100" transform="translate(${x} ${y}) scale(${s})" style="color:${tonosTulipan[i%tonosTulipan.length]}"/>`);
+  /* ---------- El beso: pixel art para pintar ---------- */
+  const BESO = {w:48,h:85,pal:["#fcd220", "#fbc91c", "#f8c21b", "#fbbb12", "#fab60f", "#ecb831", "#eaaa27", "#f3a90c", "#dca638", "#c8a459", "#e69813", "#db9823", "#c99639", "#cc8c26", "#c28021", "#b18d44", "#b17921", "#a37f36", "#7c7a36", "#a96e1c", "#9b6b1c", "#926921", "#806a27", "#905f1d", "#7b5e22", "#7b531e", "#913920", "#5f6b29", "#5d6228", "#5e5726", "#415f28", "#295e28", "#604b1d", "#304b23", "#3c3c1d", "#16220d"],px:'jkmoomlmooooolgggeddeddedddeeegknkkppwwpwpwwwwwpkkkooollmmowogbbba66b89iuyzzzzl8ekknoyyowwwwwwwwknoowonlookb6aabbdff99rxzzzzzzzybajkopwpwwwwwwwwnlopwoljkdaa66bdff999ivzzzzzzzzztaagplpwwwpowwwwonnmomlgdaaabcff99999rvzzzzzzzzzxeaanooptwpwptwwolkoonjeaaa6eff999999fzvvzzzzzzzxykbbpwwwwnnpwwplllpmojb7aa6bcf9999999uvvxzzzzzzxvunagwwwwwnowwwmonlpnj67edebfcf999f99rxzzzzzzxruuxopbnpwwwowwoomlnknkgabyfg6c6cf9f9999uxzzvzzisuipwyoepwwtwtwpolllkkkj66yhgbc2bff89cfifixzxiisfff9wwwgnptwopnpokkkkkkg66jehdltwhh89a6z9riiihf99f99pwwllpwwooopnkjkkjgeb6aahozzzhl69a6zhrir99999999wypwlpwppwtpljjjjjkebba7fmzzzogbc8elhiii99999ffhwwpllotppwwwoggjjjkjbcfd8hzzzwb665leciff9ff99ffmwpwloppwwtwwnjgjjjkk8h9h5fzzzy6225l6d9ff9fff9fhflpwfppppppwwpjkkkkkk5i9t19zzzz5225m2999f9f999fhfhysgpnopnpwppjjnnkjj5fccf5zzzz8115l99999i99999fffhcgjjopnnnkkklokjgj61b5m2yzzze6e6af86999999999ff86gnnpooppnkknnpkgg6182edhmeb566b7bb6cf999999ifc6bjnpppppoljlnnnkggh1w23k5637bbbcg644dc8868c9ie43bjnpwwppnkkjkkkjgcm1s52g66376669g66ejpk8888ee433bgknpwwonnngjkklg8m1mfcfd8bl8b5858hqjqqe6bjqe3236jekppwpnnnjjkkgg611586c5pczbh6159fqqqqhc8eqb7444eenkjnpnnngjllkg601063d5w8zdd26589ejqqc6cdq642a3begnnnnknnjjkkkg658666b5o6b3016699f999cb8db243734eejnllnnjkkklkg5h958c136111002599999f6bdcc686321dejjjnnnnkkknkg5h95cc1e1111105099999hmume65c51006gkjjnnnnkjklkg8995cc0h511112506999fuomnph2723742jjkjllknkkjkjg6573662d688812858999mtrpqqq2412242bgnjjjjjkkkkjg21212233388f5cmcgf9ftpqqqyt66226222gjjgjkgkkjjkj22222333358f8988hh8cuoqqqmm34132405dkkjkjjjjggjg62733344332b0522ed6chnsmnmb43322205bnlnkkkgggggg5505h66b42333432c68b6dfccc6331216536jlonnnggdeeg5509r9fb1lbg1015uh8b666cc51211234212eknnjnggegggch5586h05tcm0005ccchcbbb822341014102gkgjjkegegggcf5607h01t9m268f5csiuicb863443362222gkjggjggggegb50626h01r9m16998ixxuidbb61333443155ekkkjjegggggb2053f033d5f56850cuuuicbb21123333355dkjkkjegeeggg8hh28011331571202fgheb6b11155311411ejklkkcgedeee8tx8011311854552264ebb6c53133313441ajnnkkkeeeggb5im8000331c0058716b5b78881333313d216jknkkjggggjd0fc55001342005886dceaadbb13433344306ejjkkjgjllke0dh595113333lbd9bcc3365ba33344474336djkkkjlllnlg58g8981133345yz25cc444dab74444443415aelnogklnlll9928991333348yy95cc24aqpzg7433ea43376glpngklonkk996f5g234434boo8addbbnqqte7774444433agnopgknongkc95i5gb444443mt5344ablzzt477447777437eoopgknnngkhr8h6be444444gp6744edbyrg3cb37aa74777enppjknnkjkhyg247c7g777b6b7a44eeedc24774aba44cc6bnppjjknjkplyg244c4w372m5aa4748bb6d347777a774c96anpojjkkjknlyg574c7o665m87a7gehddba44777aaa747a7appwkjkkjknnod876831od8cc6aei998dadaa777adaa77aaeppwnknkkkpw676c8b32gcc7b6a2c999daed77778c6aaaaaepyynnlpnknpbb49936yci43obb6899ihbfcb4a7a67aaaeadfifppppnjjpdfc9876w9h66pd8ec998babdbba7adcccffddf99pppkkgeedffhc72b489c6366bcfypqqebbaadfffff9cb9ffpnjgjgkqpcfzzd3a7b88746676eqqqqqeaaedf9ff9ffb999pwotwxvwpb6zze7a4b9c77hj47gqqqqqeaadacffhuvihhf9xzsrwvvspe6zzg7c47cf6dzz66jqqyqqe77bgefrsuuhhhiivvurrivrumazzg3c47ggcezy67ejjpljba7dddgmmursicivuurrvrpuvuczzk7c77gkdfzyaaaaaaebbebdoheehmsuimiisvvrvppsuufyznaaabgkefzzdaaaeeeaamstrlghhrsuliohupuurrrpuujedaaaapadeezzdaaagdaagxywiejhghuslllhurxvvuxtuvrwbaeabwadddyyeaaaedeggkrrsyqojtyhmusoruuvvpwuxuwweeigdhededheaeeegrxhlmmnlromemueotmhuvuxvvwuuwyqittrgfeeeltulgeesvvrhlmqllsillmdstomvvurixuuxtutusuuxswytpxvihoeuuuugionriomlgkglwlmvuvvxxvxmuzuwsoptvquuxxujmhemvmkkmxtgirrmlhknpmouiuvvvuxpuxtwtvwyuiuyxsmgllkuugkehmngmrtsuejowolsuvvuxvvwuxossuwwuruuxulekjjtpglelnqhmxysugglotlqtvuxwxvvvvwrpwuutsrwwsmgqjjqqgmhstthhuxuslowxoiqturxyuuvttuuwpvrmsiqwytsqngqqjmewuvmhvxtoettswosruruvuuxqqtvusvsptswwwwssheoljoeotrolswwlhmmymjyolruxuuxpqwsuxtwqwwvujweimgmmmlghurplplsoltyymptrmsmuvuvuytpqqtpwpwxvosttuloomgkkuslmyrvrhxxmkptuuruvvvvvxuwpqwtrrpwxswswwottmnjtxmgmyyxooyzypmvxvuvrsvvxxxwsqnuuuwqqoquvurtlgjoktutgwwykgouylywssorouvvxwxwrqpssslswxwxvumxxooljwuuphwtwjwzzoywyxvurruvxqxvvuswqouuuvuxxxjmxyiwnjuvlsvstosszloptruurrxzxwwuruuwqtuuuuvrwyysxohukwxyxuulymlyzpnvvmuvuvvxxuvwqwusnqwwwuvyqwwuxklslwzxxmxouptxztyxxxxvxvvzvvxyqqtrmqwwpuuoqyotongomrxxupxxxkoxylnyxuxvxstwxutwqqpqywwmktwuwwiuxpllmxttuyxxsgjoztyxurruuuuwyvzxwpnqturmowtuiukoxwkghuttxytskgpxztuxrurxxvrrgswwnsswlruvpqsisrsurogmmlstuxvitjjuxwz'};
+  {
+    const cv2 = $('#lienzo'), c2 = cv2.getContext('2d'), N = BESO.w * BESO.h;
+    const claveB = 'beso-pintado';
+    let pintado = new Uint8Array(N), lado = 8, pintando = false, nuevos = 0, completo = false;
+    try { const g = localStorage.getItem(claveB); if (g && g.length === N) pintado = Uint8Array.from(g, ch => ch === '1' ? 1 : 0); } catch(e){}
+    const color = i => BESO.pal[parseInt(BESO.px[i], 36)];
+    const claro = hex => { const n = parseInt(hex.slice(1), 16), m = v => Math.round(v + (255 - v) * .84);
+      return `rgb(${m(n >> 16)},${m(n >> 8 & 255)},${m(n & 255)})`; };
+    function medir(){
+      const maxW = Math.min(440, innerWidth * .86, innerHeight * .7 * BESO.w / BESO.h);
+      const dpr = devicePixelRatio || 1;
+      lado = Math.max(4, Math.floor(maxW * dpr / BESO.w));
+      cv2.width = BESO.w * lado; cv2.height = BESO.h * lado;
+      cv2.style.width = cv2.width / dpr + 'px'; cv2.style.height = cv2.height / dpr + 'px';
+      for (let i = 0; i < N; i++) celda(i);
+    }
+    function celda(i){
+      const x = i % BESO.w * lado, y = Math.floor(i / BESO.w) * lado, col = color(i);
+      c2.fillStyle = pintado[i] ? col : claro(col); c2.fillRect(x, y, lado, lado);
+      if (pintado[i]){ c2.fillStyle = 'rgba(255,255,255,.18)'; c2.fillRect(x, y, lado, Math.max(1, lado / 6)); }
+      else { c2.strokeStyle = 'rgba(217,87,127,.12)'; c2.strokeRect(x + .5, y + .5, lado - 1, lado - 1); }
+    }
+    function progreso(){
+      let n = 0; for (let i = 0; i < N; i++) n += pintado[i];
+      const pct = Math.floor(n / N * 100);
+      $('#pctBeso').textContent = pct + '%'; $('#barraBeso').style.setProperty('--v', pct + '%');
+      return n / N;
+    }
+    function guardar(){ try { localStorage.setItem(claveB, Array.from(pintado).join('')); } catch(e){} }
+    function revelar(cx, cy, r){
+      for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++){
+        if (x < 0 || y < 0 || x >= BESO.w || y >= BESO.h || (x - cx) ** 2 + (y - cy) ** 2 > r * r) continue;
+        const i = y * BESO.w + x; if (!pintado[i]){ pintado[i] = 1; nuevos++; celda(i); }
+      }
+    }
+    function terminar(celebrar){
+      completo = true; pintado.fill(1); for (let i = 0; i < N; i++) celda(i);
+      progreso(); guardar(); $('#besoFinal').hidden = false;
+      if (celebrar){ rafaga(160, W/2, H/2); ganarXP(150); logro('🎨', 'OBRA MAESTRA', 'Pintaste «El beso» completito. ¡Qué artista, Chiska!'); }
+    }
+    function revisar(){
+      if (nuevos){ ganarXP(Math.ceil(nuevos / 8)); nuevos = 0; }
+      guardar();
+      if (!completo && progreso() >= .97) terminar(true);
+    }
+    const punto = e => { const r = cv2.getBoundingClientRect();
+      return [(e.clientX - r.left) / r.width * BESO.w - .5, (e.clientY - r.top) / r.height * BESO.h - .5]; };
+    cv2.addEventListener('pointerdown', e => { pintando = true; cv2.setPointerCapture(e.pointerId); revelar(...punto(e), 1.7); progreso(); });
+    cv2.addEventListener('pointermove', e => { if (pintando){ revelar(...punto(e), 1.7); progreso(); } });
+    const soltar = () => { if (pintando){ pintando = false; revisar(); } };
+    cv2.addEventListener('pointerup', soltar); cv2.addEventListener('pointercancel', soltar);
+    $('#pincelMagico').addEventListener('click', () => {
+      const libres = []; for (let i = 0; i < N; i++) if (!pintado[i]) libres.push(i);
+      if (!libres.length) return;
+      const i = libres[Math.floor(Math.random() * libres.length)];
+      revelar(i % BESO.w, Math.floor(i / BESO.w), 4.5); progreso(); revisar();
+      const r = cv2.getBoundingClientRect(); rafaga(10, (r.left + r.width/2) * devicePixelRatio, (r.top + r.height/2) * devicePixelRatio);
+    });
+    $('#verOriginal').addEventListener('click', () => {
+      const on = $('.lienzo-marco').classList.toggle('original');
+      $('#verOriginal').textContent = on ? '🎨 Volver a pintar' : '👁 Ver el original';
+    });
+    $('#borrarBeso').addEventListener('click', () => {
+      pintado.fill(0); completo = false; $('#besoFinal').hidden = true; guardar(); medir(); progreso();
+    });
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(medir, 200); });
+    medir();
+    if (progreso() >= .97){ completo = true; $('#besoFinal').hidden = false; }
   }
 
   /* ---------- Revelado al scroll ---------- */
@@ -1057,41 +1073,76 @@ footer p{opacity:.75}
   new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !relicario){ relicario = true; logro('📿','OBJETO LEGENDARIO','Obtuviste: Relicario del Corazón'); } }), {threshold:.4}).observe($('.galeria'));
 
   /* ---------- Música: You'll Be in My Heart, suena desde el inicio ---------- */
-  // Usa la API de embeds de Spotify. Los navegadores solo dejan sonar audio tras un clic,
-  // por eso empieza al presionar PRESS START. Al terminar, vuelve a empezar.
-  let spotify = null, quiereSonar = false, sonando = false, reinicio = false;
+  // Orden: 1) assets/cancion.mp3 si existe  2) video de YouTube  3) Spotify si YouTube falla.
+  // Los navegadores solo dejan sonar audio tras un clic: por eso arranca con PRESS START.
+  const VIDEO = 'w0ZHlp6atUQ', TRACK = '0EgN2Lp17KHLgcO1g1d6bh';
+  let fuente = 'yt', quiereSonar = false, yt = null, spotify = null, mp3 = null, reinicio = false;
   const musica = $('#musica');
-  // Si en la carpeta assets hay un archivo cancion.mp3, se usa ese (canción completa, sin cuentas).
-  // Si no existe, se usa el reproductor de Spotify.
-  let mp3 = null;
+  if (innerWidth < 600) { musica.classList.add('mini'); $('#musicaMini').textContent = '+'; }
+  function marcar(on){ musica.classList.toggle('pausa', !on); $('#musicaPlay').textContent = on ? '❚❚' : '▶'; }
+  function cargar(src){ const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onerror = () => { if (src.includes('youtube')) usarSpotify(); }; document.body.appendChild(sc); }
+
   const audio = new Audio('assets/cancion.mp3');
   audio.loop = true; audio.preload = 'auto';
   audio.addEventListener('canplay', () => {
-    if (mp3) return; mp3 = audio;
-    $('#spotifyPlayer').parentElement.style.display = 'none';
+    if (mp3) return; mp3 = audio; fuente = 'mp3';
+    if (yt && yt.pauseVideo) yt.pauseVideo();
+    if (spotify) spotify.pause();
+    $('.musica-cuerpo').hidden = true; $('#musicaMini').hidden = true;
     if (quiereSonar) audio.play().catch(() => {});
   }, {once:true});
   audio.addEventListener('play', () => marcar(true));
   audio.addEventListener('pause', () => marcar(false));
-  function marcar(on){ sonando = on; musica.classList.toggle('pausa', !on); $('#musicaPlay').textContent = on ? '❚❚' : '▶'; }
-  function tocar(){ quiereSonar = true; if (mp3){ mp3.play().catch(() => {}); return; } if (spotify){ try { spotify.resume(); } catch(e){} } }
-  function alternar(){ if (mp3){ mp3.paused ? mp3.play().catch(() => {}) : mp3.pause(); return; } if (!spotify){ tocar(); return; } spotify.togglePlay(); }
-  window.onSpotifyIframeApiReady = api => {
-    api.createController($('#spotifyPlayer'), {uri:'spotify:track:0EgN2Lp17KHLgcO1g1d6bh', width:'100%', height:80}, ctrl => {
-      spotify = ctrl;
-      ctrl.addListener('ready', () => { if (quiereSonar && !mp3) ctrl.play(); });
-      ctrl.addListener('playback_update', e => {
-        if (mp3) return;
-        const d = e.data; marcar(!d.isPaused);
-        if (d.duration && d.position >= d.duration - 900 && !reinicio){
-          reinicio = true; ctrl.seek(0); setTimeout(() => { ctrl.resume(); reinicio = false; }, 600);
-        }
-      });
+
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player('ytPlayer', {
+      videoId: VIDEO, width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => { if (quiereSonar && fuente === 'yt') yt.playVideo(); },
+        onStateChange: e => {
+          if (fuente !== 'yt') return;
+          if (e.data === YT.PlayerState.PLAYING) marcar(true);
+          else if (e.data === YT.PlayerState.PAUSED) marcar(false);
+          else if (e.data === YT.PlayerState.ENDED){ yt.seekTo(0); yt.playVideo(); }
+        },
+        onError: () => usarSpotify()
+      }
     });
   };
-  const sApi = document.createElement('script');
-  sApi.src = 'https://open.spotify.com/embed/iframe-api/v1'; sApi.async = true;
-  document.body.appendChild(sApi);
+  cargar('https://www.youtube.com/iframe_api');
+
+  function usarSpotify(){
+    if (fuente !== 'yt') return; fuente = 'spotify';
+    $('#ytCaja').hidden = true; $('#spCaja').hidden = false;
+    window.onSpotifyIframeApiReady = api => {
+      api.createController($('#spotifyPlayer'), {uri:'spotify:track:' + TRACK, width:'100%', height:80}, ctrl => {
+        spotify = ctrl;
+        ctrl.addListener('ready', () => { if (quiereSonar && fuente === 'spotify') ctrl.play(); });
+        ctrl.addListener('playback_update', e => {
+          if (fuente !== 'spotify') return;
+          const d = e.data; marcar(!d.isPaused);
+          if (d.duration && d.position >= d.duration - 900 && !reinicio){
+            reinicio = true; ctrl.seek(0); setTimeout(() => { ctrl.resume(); reinicio = false; }, 600);
+          }
+        });
+      });
+    };
+    cargar('https://open.spotify.com/embed/iframe-api/v1');
+  }
+
+  function tocar(){
+    quiereSonar = true;
+    if (fuente === 'mp3') mp3.play().catch(() => {});
+    else if (fuente === 'yt' && yt && yt.playVideo) yt.playVideo();
+    else if (fuente === 'spotify' && spotify) spotify.resume();
+  }
+  function alternar(){
+    if (fuente === 'mp3') return mp3.paused ? mp3.play().catch(() => {}) : mp3.pause();
+    if (fuente === 'yt' && yt && yt.getPlayerState) return yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
+    if (fuente === 'spotify' && spotify) return spotify.togglePlay();
+    tocar();
+  }
   $('#btnStart').addEventListener('click', tocar);
   $('#musicaPlay').addEventListener('click', alternar);
   $('#btnConsola').addEventListener('click', alternar);
