@@ -8,6 +8,6 @@ Una página para darle fuerzas a Ana Claudia mientras se recupera del dengue.
 - Misiones diarias de recuperación (se guardan en el navegador).
 - El relicario con nuestras fotos.
 - *Nuestro Beso Dorado*: ilustración inspirada en «El beso» de Klimt, rodeada de tulipanes.
-- Nuestra canción en Spotify y una carta.
+- «You'll Be in My Heart» de Phil Collins sonando en un reproductor flotante desde que se presiona PRESS START, y una carta.
 
 Para verla, abre `index.html` en el navegador, o publícala con GitHub Pages (Settings → Pages → rama `claude/confident-ritchie-eiihlf`, carpeta `/`).

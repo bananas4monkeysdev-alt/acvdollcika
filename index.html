@@ -365,9 +365,27 @@ footer .continue{font-family:var(--titulo);font-size:clamp(.8rem,2.5vw,1.2rem);m
 footer .continue b{color:var(--oro);animation:parpadeo 1s steps(2) infinite}
 footer p{opacity:.75}
 
+/* Reproductor flotante: la canción suena en toda la página */
+.musica{
+  position:fixed;left:1rem;bottom:1rem;z-index:88;width:min(320px,calc(100vw - 2rem));
+  background:var(--noche);border:3px solid var(--oran);box-shadow:var(--sombra-pixel);
+  transition:transform .5s cubic-bezier(.2,1.4,.4,1)
+}
+.musica-barra{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;font-family:var(--pixel);font-size:.72rem;color:var(--oran)}
+.musica-barra .ecualizador i{background:var(--oran)}
+.musica-barra .tit{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--crema)}
+.musica-barra button{background:none;border:2px solid var(--oran);color:var(--oran);font-family:var(--pixel);font-size:.7rem;
+  min-width:34px;height:30px;padding:0 .4rem}
+.musica-barra button:hover{background:var(--oran);color:var(--noche)}
+.musica-cuerpo{padding:0 .5rem .5rem}
+.musica-cuerpo iframe{display:block;width:100%;border:0;border-radius:12px}
+.musica.mini .musica-cuerpo{height:0;overflow:hidden;padding:0}
+.musica.pausa .ecualizador i{animation-play-state:paused}
+.btn-musica{margin-top:1rem;width:100%;justify-content:center}
+
 /* Toast de logros */
 .logro{
-  position:fixed;left:50%;bottom:1.4rem;z-index:85;transform:translate(-50%,160%);
+  position:fixed;left:50%;top:4.5rem;z-index:85;transform:translate(-50%,-260%);
   display:flex;gap:.8rem;align-items:center;background:var(--noche);border:3px solid var(--oro);padding:.8rem 1.1rem;
   box-shadow:var(--sombra-pixel);transition:transform .5s cubic-bezier(.2,1.5,.4,1);max-width:92vw
 }
@@ -773,11 +791,10 @@ footer p{opacity:.75}
   <div class="consola revela">
     <div class="pantalla">
       <div class="ahora"><span class="ecualizador"><i></i><i></i><i></i><i></i></span> AHORA SONANDO</div>
-      <div class="cancion-titulo"><span id="cancionTitulo">Nuestra canción 💗</span></div>
-      <div class="cancion-artista" id="cancionArtista">para ti, Ana Claudia</div>
-      <iframe src="https://open.spotify.com/embed/track/78ul3KOGtlzi2sKX8XF3Jx?utm_source=generator&theme=0"
-              height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              loading="lazy" title="Nuestra canción en Spotify"></iframe>
+      <div class="cancion-titulo"><span id="cancionTitulo">♪ You'll Be in My Heart ♪</span></div>
+      <div class="cancion-artista" id="cancionArtista">Phil Collins · para ti, Ana Claudia</div>
+      <p style="font-size:.95rem;color:var(--crema);opacity:.85">«Porque estarás en mi corazón, desde hoy y para siempre.» Esta canción te acompaña en toda la página: búscala en el reproductor de la esquina.</p>
+      <button class="btn oro btn-musica" id="btnConsola">▶ PLAY / ❚❚ PAUSA</button>
     </div>
     <div class="controles" aria-hidden="true">
       <div class="cruceta"></div>
@@ -820,6 +837,16 @@ footer p{opacity:.75}
   <div class="continue">CONTINUE? <b>▶ SÍ, SIEMPRE</b></div>
   <p>Hecho con amor para Ana Claudia · Te espero del otro lado de esta batalla</p>
 </footer>
+
+<div class="musica pausa" id="musica" aria-label="Reproductor de música">
+  <div class="musica-barra">
+    <span class="ecualizador"><i></i><i></i><i></i><i></i></span>
+    <span class="tit">You'll Be in My Heart · Phil Collins</span>
+    <button id="musicaPlay" aria-label="Reproducir o pausar">▶</button>
+    <button id="musicaMini" aria-label="Minimizar reproductor">–</button>
+  </div>
+  <div class="musica-cuerpo"><div id="spotifyPlayer"></div></div>
+</div>
 
 <div class="logro" id="logro"><span class="ico" id="logroIco">🏆</span><div><b id="logroTitulo">LOGRO DESBLOQUEADO</b><span id="logroTexto"></span></div></div>
 
@@ -1075,11 +1102,35 @@ footer p{opacity:.75}
   let relicario = false;
   new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !relicario){ relicario = true; logro('📿','OBJETO LEGENDARIO','Obtuviste: Relicario del Corazón'); } }), {threshold:.4}).observe($('.galeria'));
 
-  /* ---------- Título de la canción (Spotify oEmbed) ---------- */
-  fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/track/78ul3KOGtlzi2sKX8XF3Jx'))
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { if (d.title){ $('#cancionTitulo').textContent = '♪ ' + d.title + ' ♪'; } })
-    .catch(() => {});
+  /* ---------- Música: You'll Be in My Heart, suena desde el inicio ---------- */
+  // Usa la API de embeds de Spotify. Los navegadores solo dejan sonar audio tras un clic,
+  // por eso empieza al presionar PRESS START. Al terminar, vuelve a empezar.
+  let spotify = null, quiereSonar = false, sonando = false, reinicio = false;
+  const musica = $('#musica');
+  function marcar(on){ sonando = on; musica.classList.toggle('pausa', !on); $('#musicaPlay').textContent = on ? '❚❚' : '▶'; }
+  function tocar(){ quiereSonar = true; if (spotify){ try { spotify.resume(); } catch(e){} } }
+  function alternar(){ if (!spotify){ tocar(); return; } spotify.togglePlay(); }
+  window.onSpotifyIframeApiReady = api => {
+    api.createController($('#spotifyPlayer'), {uri:'spotify:track:0EgN2Lp17KHLgcO1g1d6bh', width:'100%', height:80}, ctrl => {
+      spotify = ctrl;
+      ctrl.addListener('ready', () => { if (quiereSonar) ctrl.play(); });
+      ctrl.addListener('playback_update', e => {
+        const d = e.data; marcar(!d.isPaused);
+        if (d.duration && d.position >= d.duration - 900 && !reinicio){
+          reinicio = true; ctrl.seek(0); setTimeout(() => { ctrl.resume(); reinicio = false; }, 600);
+        }
+      });
+    });
+  };
+  const sApi = document.createElement('script');
+  sApi.src = 'https://open.spotify.com/embed/iframe-api/v1'; sApi.async = true;
+  document.body.appendChild(sApi);
+  $('#btnStart').addEventListener('click', tocar);
+  $('#musicaPlay').addEventListener('click', alternar);
+  $('#btnConsola').addEventListener('click', alternar);
+  $('#musicaMini').addEventListener('click', () => {
+    const mini = musica.classList.toggle('mini'); $('#musicaMini').textContent = mini ? '+' : '–';
+  });
 
   /* ---------- Corazón de energía ---------- */
   const claveE = 'energia-ana';
