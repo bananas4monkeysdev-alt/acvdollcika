@@ -2,7 +2,8 @@
 
 Una página para darle fuerzas a Ana Claudia mientras se recupera del dengue.
 
-- Estilo de videojuego retro con ambiente japonés: árbol de cerezo, macaquitos, torii y pétalos que caen.
+- Estilo de videojuego retro al amanecer: árbol de cerezo, Punch abrazando su peluche de orangután, torii y pétalos que caen.
+- Niveles con rangos: cada 100 XP sube un nivel (ataques, misiones y toques al corazón dan XP).
 - Batalla interactiva **Ana Claudia vs. Dengue**: al vencerlo florecen los tulipanes.
 - Misiones diarias de recuperación (se guardan en el navegador).
 - El relicario con nuestras fotos.
