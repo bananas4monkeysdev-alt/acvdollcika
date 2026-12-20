@@ -72,7 +72,8 @@ body::after{
   clip-path:circle(150% at 50% 50%);
 }
 #inicio.fuera{clip-path:circle(0% at 50% 50%)}
-.inicio-punch{width:clamp(130px,24vw,190px);height:auto;margin:0 auto;animation:balanceo 3s ease-in-out infinite}
+.foto-punch{display:block;border-radius:50%;object-fit:cover;border:5px solid var(--oran);box-shadow:0 0 0 4px #061718,0 0 40px rgba(255,138,42,.45)}
+.inicio-punch{width:clamp(140px,24vw,200px);aspect-ratio:1;margin:0 auto 1rem;object-position:70% 30%;animation:balanceo 3s ease-in-out infinite}
 .viejo-kanji{
   font-family:var(--brush);font-size:clamp(4rem,14vw,9rem);
   color:var(--sakura);text-shadow:0 0 30px rgba(255,143,171,.6);
@@ -164,6 +165,9 @@ body::after{
 
 /* Macacos en el hero */
 .macaco{position:absolute;z-index:4;width:clamp(110px,14vw,170px)}
+.macaco img{width:100%;aspect-ratio:1}
+.macaco.m1 img{object-position:60% 30%}
+.macaco.m2 img{object-position:35% 25%;border-width:4px}
 .macaco.m1{bottom:7%;right:8%;animation:balanceo 3.2s ease-in-out infinite}
 .macaco.m2{bottom:30%;left:21%;width:clamp(70px,8vw,100px);animation:balanceo 2.6s ease-in-out infinite reverse}
 @keyframes balanceo{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-6px)}}
@@ -222,6 +226,8 @@ section.bloque{position:relative;padding:6rem 1.2rem;max-width:1100px;margin:0 a
   background:#061718;border:3px solid var(--crema);padding:1.1rem 1.2rem;min-height:5.5rem;
   font-size:1.05rem;position:relative;margin-bottom:1.4rem
 }
+.dialogo.con-avatar{padding-left:6.4rem}
+.dialogo .avatar{position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:72px;aspect-ratio:1;border-width:3px;object-position:88% 28%}
 .dialogo .quien{position:absolute;top:-.9rem;left:1rem;background:var(--sakura);color:var(--noche);font-family:var(--pixel);font-size:0.72rem;padding:.35rem .6rem}
 .dialogo .cursor{display:inline-block;width:.6em;height:1em;background:var(--oro);vertical-align:-2px;margin-left:2px;animation:parpadeo .8s steps(2) infinite}
 .comandos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem}
@@ -407,59 +413,6 @@ footer p{opacity:.75}
 <!-- ============ SPRITES REUTILIZABLES ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <!-- Macaco japonés bebé, abrazando un corazón de peluche -->
-    <symbol id="macaco" viewBox="0 0 140 140">
-      <ellipse cx="72" cy="133" rx="52" ry="6" fill="#000" opacity=".22"/>
-      <!-- Peluche de orangután, casi de su tamaño -->
-      <g>
-        <ellipse cx="54" cy="96" rx="34" ry="36" fill="#d9661f"/>
-        <g fill="#d9661f">
-          <circle cx="24" cy="82" r="8"/><circle cx="22" cy="100" r="8"/><circle cx="28" cy="116" r="8"/><circle cx="42" cy="127" r="8"/>
-          <circle cx="62" cy="128" r="8"/><circle cx="30" cy="66" r="8"/>
-        </g>
-        <g stroke="#b24f15" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7">
-          <path d="M30 90 l-5 6"/><path d="M36 108 l-5 6"/><path d="M48 118 l-3 7"/><path d="M40 78 l-5 4"/><path d="M58 108 l0 7"/>
-        </g>
-        <!-- piernas del peluche -->
-        <ellipse cx="38" cy="128" rx="14" ry="8" fill="#c45a1a"/><ellipse cx="66" cy="129" rx="12" ry="7" fill="#c45a1a"/>
-        <!-- cabeza del peluche -->
-        <circle cx="46" cy="50" r="25" fill="#d9661f"/>
-        <g fill="#d9661f"><circle cx="30" cy="32" r="8"/><circle cx="44" cy="26" r="8"/><circle cx="58" cy="30" r="7"/></g>
-        <ellipse cx="46" cy="56" rx="16" ry="15" fill="#f2b98c"/>
-        <circle cx="40" cy="52" r="2.6" fill="#2a1a12"/><circle cx="52" cy="52" r="2.6" fill="#2a1a12"/>
-        <ellipse cx="46" cy="60" rx="3" ry="2" fill="#8a4a2a"/>
-        <path d="M40 65 Q46 69 52 65" stroke="#8a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <!-- brazo largo del peluche que envuelve a Punch -->
-        <path d="M70 82 C92 74 112 80 118 98" stroke="#d9661f" stroke-width="12" fill="none" stroke-linecap="round"/>
-        <circle cx="118" cy="99" r="7" fill="#c45a1a"/>
-      </g>
-      <!-- Punch -->
-      <g>
-        <!-- cuerpo -->
-        <ellipse cx="96" cy="104" rx="20" ry="23" fill="#8f7b6b"/>
-        <ellipse cx="96" cy="110" rx="12" ry="14" fill="#b9a594"/>
-        <ellipse cx="86" cy="128" rx="9" ry="6" fill="#7c6a5c"/><ellipse cx="108" cy="128" rx="9" ry="6" fill="#7c6a5c"/>
-        <!-- brazo abrazando al peluche -->
-        <path d="M84 92 C70 96 58 100 50 98" stroke="#8f7b6b" stroke-width="9" fill="none" stroke-linecap="round"/>
-        <ellipse cx="48" cy="98" rx="5" ry="4" fill="#e9a9a0"/>
-        <!-- cabeza esponjosa -->
-        <circle cx="98" cy="62" r="25" fill="#8f7b6b"/>
-        <g fill="#8f7b6b"><circle cx="78" cy="56" r="9"/><circle cx="118" cy="56" r="9"/><circle cx="82" cy="44" r="8"/><circle cx="114" cy="44" r="8"/></g>
-        <!-- mechón de pelo parado en la cabeza -->
-        <path d="M92 40 L94 28 L98 38 L102 26 L104 40Z" fill="#7c6a5c"/>
-        <!-- orejitas -->
-        <circle cx="74" cy="66" r="6" fill="#e9a9a0"/><circle cx="122" cy="66" r="6" fill="#e9a9a0"/>
-        <!-- carita rosada -->
-        <path d="M98 88 C80 86 78 70 82 62 C86 55 94 56 98 61 C102 56 110 55 114 62 C118 70 116 86 98 88Z" fill="#f2a6a0"/>
-        <ellipse cx="90" cy="68" rx="4.6" ry="5.4" fill="#1d1410"/><ellipse cx="106" cy="68" rx="4.6" ry="5.4" fill="#1d1410"/>
-        <circle cx="91.6" cy="66" r="1.7" fill="#fff"/><circle cx="107.6" cy="66" r="1.7" fill="#fff"/>
-        <path d="M84 61 Q90 58 95 61 M101 61 Q106 58 112 61" stroke="#c97e78" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        <ellipse cx="96" cy="76" rx="1.2" ry=".9" fill="#9a5a54"/><ellipse cx="100" cy="76" rx="1.2" ry=".9" fill="#9a5a54"/>
-        <path d="M94 81 Q98 83 102 81" stroke="#9a5a54" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        <ellipse cx="85" cy="78" rx="4" ry="2.4" fill="#ff7a8a" opacity=".5"/><ellipse cx="111" cy="78" rx="4" ry="2.4" fill="#ff7a8a" opacity=".5"/>
-      </g>
-    </symbol>
-
     <!-- Heroína: corazón guerrero con cinta -->
     <symbol id="heroina" viewBox="0 0 120 130">
       <ellipse cx="60" cy="124" rx="30" ry="5" fill="#000" opacity=".25"/>
@@ -516,7 +469,7 @@ footer p{opacity:.75}
 <!-- ============ PRESS START ============ -->
 <div id="inicio" role="dialog" aria-label="Pantalla de inicio">
   <div>
-    <svg class="inicio-punch" viewBox="0 0 140 140" aria-hidden="true"><use href="#macaco"/></svg>
+    <img class="foto-punch inicio-punch" src="assets/punch-abrazo.webp" alt="Punch abrazando a su peluche de orangután">
     <div class="inicio-sub">SAKURA QUEST · 2026</div>
     <div class="inicio-titulo">ANA CLAUDIA<br><span>La Guerrera del Sakura</span></div>
     <button class="btn-start" id="btnStart">▶ PRESS START</button>
@@ -557,10 +510,10 @@ footer p{opacity:.75}
     <g id="flores"></g>
   </svg>
 
-  <div class="macaco m2"><svg viewBox="0 0 140 140"><use href="#macaco"/></svg></div>
+  <div class="macaco m2"><img class="foto-punch" src="assets/punch-atardecer.webp" alt="Punch sentado frente a su peluche al atardecer"></div>
   <div class="macaco m1">
     <span class="bocadillo">¡TÚ PUEDES!</span>
-    <svg viewBox="0 0 140 140"><use href="#macaco"/></svg>
+    <img class="foto-punch" src="assets/punch-roca.webp" alt="Punch con su peluche de orangután">
   </div>
 
   <div class="hero-contenido">
@@ -596,7 +549,8 @@ footer p{opacity:.75}
       </div>
     </div>
 
-    <div class="dialogo" aria-live="polite">
+    <div class="dialogo con-avatar" aria-live="polite">
+      <img class="foto-punch avatar" src="assets/punch-abrazo.webp" alt="">
       <span class="quien">PUNCH</span>
       <span id="textoDialogo"></span><span class="cursor"></span>
     </div>
@@ -1107,14 +1061,27 @@ footer p{opacity:.75}
   // por eso empieza al presionar PRESS START. Al terminar, vuelve a empezar.
   let spotify = null, quiereSonar = false, sonando = false, reinicio = false;
   const musica = $('#musica');
+  // Si en la carpeta assets hay un archivo cancion.mp3, se usa ese (canción completa, sin cuentas).
+  // Si no existe, se usa el reproductor de Spotify.
+  let mp3 = null;
+  const audio = new Audio('assets/cancion.mp3');
+  audio.loop = true; audio.preload = 'auto';
+  audio.addEventListener('canplay', () => {
+    if (mp3) return; mp3 = audio;
+    $('#spotifyPlayer').parentElement.style.display = 'none';
+    if (quiereSonar) audio.play().catch(() => {});
+  }, {once:true});
+  audio.addEventListener('play', () => marcar(true));
+  audio.addEventListener('pause', () => marcar(false));
   function marcar(on){ sonando = on; musica.classList.toggle('pausa', !on); $('#musicaPlay').textContent = on ? '❚❚' : '▶'; }
-  function tocar(){ quiereSonar = true; if (spotify){ try { spotify.resume(); } catch(e){} } }
-  function alternar(){ if (!spotify){ tocar(); return; } spotify.togglePlay(); }
+  function tocar(){ quiereSonar = true; if (mp3){ mp3.play().catch(() => {}); return; } if (spotify){ try { spotify.resume(); } catch(e){} } }
+  function alternar(){ if (mp3){ mp3.paused ? mp3.play().catch(() => {}) : mp3.pause(); return; } if (!spotify){ tocar(); return; } spotify.togglePlay(); }
   window.onSpotifyIframeApiReady = api => {
     api.createController($('#spotifyPlayer'), {uri:'spotify:track:0EgN2Lp17KHLgcO1g1d6bh', width:'100%', height:80}, ctrl => {
       spotify = ctrl;
-      ctrl.addListener('ready', () => { if (quiereSonar) ctrl.play(); });
+      ctrl.addListener('ready', () => { if (quiereSonar && !mp3) ctrl.play(); });
       ctrl.addListener('playback_update', e => {
+        if (mp3) return;
         const d = e.data; marcar(!d.isPaused);
         if (d.duration && d.position >= d.duration - 900 && !reinicio){
           reinicio = true; ctrl.seek(0); setTimeout(() => { ctrl.resume(); reinicio = false; }, 600);
