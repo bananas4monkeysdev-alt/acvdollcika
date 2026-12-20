@@ -165,12 +165,13 @@ body::after{
 .btn.oro{background:var(--oro)}
 
 /* Macacos en el hero */
-.macaco{position:absolute;z-index:4;width:clamp(110px,14vw,170px)}
+.macaco{position:absolute;z-index:4;width:clamp(110px,14vw,170px);pointer-events:none}
 .macaco img{width:100%;aspect-ratio:1}
 .macaco.m1 img{object-position:60% 30%}
 .macaco.m2 img{object-position:35% 25%;border-width:4px}
 .macaco.m1{bottom:7%;right:8%;animation:balanceo 3.2s ease-in-out infinite}
 .macaco.m2{bottom:30%;left:21%;width:clamp(70px,8vw,100px);animation:balanceo 2.6s ease-in-out infinite reverse}
+@media (max-width:600px){.hero{padding-top:9rem}.macaco.m2{bottom:auto;top:1.2rem;left:6%;width:84px}.macaco.m1{width:120px;right:4%;bottom:2%}}
 @keyframes balanceo{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-6px)}}
 .bocadillo{
   position:absolute;bottom:100%;right:30%;white-space:nowrap;font-family:var(--pixel);font-size:0.72rem;
