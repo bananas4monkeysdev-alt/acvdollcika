@@ -510,7 +510,7 @@ footer p{opacity:.75}
 <header class="hud">
   <span class="hud-nombre">♥ ANA CLAUDIA</span>
   <div class="hud-barra"><span>HP</span><div class="barra hp" id="hudHP" style="--v:35%"><i></i></div></div>
-  <span class="hud-nivel" title="Cada 100 XP subes un nivel"><span id="hudNivel">LV. 01</span> · <span id="hudRango">Chibolita Valiente</span><span class="xp-mini"><i id="hudXP"></i></span></span>
+  <span class="hud-nivel" title="Cada 100 XP subes un nivel"><span id="hudNivel">LV. 01</span> · <span id="hudRango">Aprendiz del Cerezo</span><span class="xp-mini"><i id="hudXP"></i></span></span>
   <nav>
     <a href="#batalla">Batalla</a><a href="#misiones">Misiones</a><a href="#recuerdos">Recuerdos</a><a href="#beso">El Beso</a><a href="#cancion">Canción</a><a href="#carta">Carta</a>
   </nav>
@@ -936,8 +936,8 @@ footer p{opacity:.75}
 
   /* ---------- HP / Nivel global ---------- */
   let hpAna = 35, hpJefe = 100, nivel = 1, xp = 0;
-  const rangos = ['Chibolita Valiente','Reina del Suerito','Campeona de la Siesta','Causita de Punch','Más Bacán que un Ceviche',
-                  'Más Picante que el Ají','Ñusta Guerrera','De la Pitri Mitri','Inca Invencible','Reina del Tahuantinsuyo'];
+  const rangos = ['Aprendiz del Cerezo','Guerrera del Agua','Maestra de la Siesta','Amiga de Punch','Escudo de Tulipán',
+                  'Caballera del Amanecer','Chiska Legendaria','Campeona Invencible','Reina de los Tulipanes','Diosa del Amor Eterno'];
   const rango = n => rangos[Math.min(n, rangos.length) - 1];
   try { const g = JSON.parse(localStorage.getItem('nivel-ana')); if (g){ nivel = g.nivel; xp = g.xp; } } catch(e){}
   function pintarHP(){
@@ -952,7 +952,7 @@ footer p{opacity:.75}
   }
   function ganarXP(n){
     xp += n;
-    while (xp >= 100){ xp -= 100; nivel++; logro('⭐', `¡NIVEL ${nivel}!`, `Ahora eres: ${rango(nivel)}. ¡Qué bacán, mi amor!`); }
+    while (xp >= 100){ xp -= 100; nivel++; logro('⭐', `¡NIVEL ${nivel}!`, `Ahora eres: ${rango(nivel)}. ¡Cada día más fuerte, mi amor!`); }
     try { localStorage.setItem('nivel-ana', JSON.stringify({nivel, xp})); } catch(e){}
     pintarHP();
   }
