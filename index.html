@@ -404,6 +404,11 @@ footer p{opacity:.75}
 #ytCaja{aspect-ratio:16/9}
 #ytCaja iframe{height:100%}
 .musica.mini .musica-cuerpo{height:0;overflow:hidden;padding:0}
+.musica-vol{display:flex;align-items:center;gap:.5rem;padding:0 .6rem .55rem;font-family:var(--pixel);font-size:.72rem;color:var(--oran)}
+.musica-vol button{background:none;border:none;font-size:1.1rem;min-width:34px;height:34px;padding:0;cursor:pointer}
+.musica-vol output{min-width:3.2em;text-align:right;color:var(--crema)}
+#volumen{flex:1;height:34px;accent-color:var(--oran);cursor:pointer;background:transparent}
+#volumen:focus-visible,.musica-vol button:focus-visible{outline:2px solid var(--oran);outline-offset:2px}
 .musica.pausa .ecualizador i{animation-play-state:paused}
 .btn-musica{margin-top:1rem;width:100%;justify-content:center}
 
@@ -751,6 +756,11 @@ footer p{opacity:.75}
     <button id="musicaPlay" aria-label="Reproducir o pausar">▶</button>
     <button id="musicaMini" aria-label="Minimizar reproductor">–</button>
   </div>
+  <div class="musica-vol">
+    <button id="silencio" aria-label="Silenciar o activar el sonido">🔊</button>
+    <input type="range" id="volumen" min="0" max="100" step="1" value="70" aria-label="Volumen de la canción">
+    <output id="volNum" for="volumen">70%</output>
+  </div>
   <div class="musica-cuerpo"><div id="ytCaja"><div id="ytPlayer"></div></div><div id="spCaja" hidden><div id="spotifyPlayer"></div></div></div>
 </div>
 
@@ -1084,6 +1094,24 @@ footer p{opacity:.75}
 
   const audio = new Audio('assets/cancion.mp3');
   audio.loop = true; audio.preload = 'auto';
+
+  // Volumen: un control para el MP3 y para YouTube; se guarda en el navegador.
+  let volumen = 70, antesDeSilencio = 70;
+  try { const v = parseInt(localStorage.getItem('volumen-cancion'), 10); if (v >= 0 && v <= 100) volumen = v; } catch(e){}
+  function aplicarVolumen(v){
+    volumen = v;
+    audio.volume = v / 100;
+    if (yt && yt.setVolume){ yt.setVolume(v); v === 0 ? yt.mute() : yt.unMute(); }
+    $('#volumen').value = v; $('#volNum').textContent = v + '%';
+    $('#volumen').style.background = `linear-gradient(90deg,var(--sakura) ${v}%,transparent ${v}%)`;
+    $('#silencio').textContent = v === 0 ? '🔇' : v < 40 ? '🔉' : '🔊';
+    try { localStorage.setItem('volumen-cancion', v); } catch(e){}
+  }
+  $('#volumen').addEventListener('input', e => aplicarVolumen(+e.target.value));
+  $('#silencio').addEventListener('click', () => {
+    if (volumen > 0){ antesDeSilencio = volumen; aplicarVolumen(0); } else aplicarVolumen(antesDeSilencio || 70);
+  });
+  aplicarVolumen(volumen);
   audio.addEventListener('canplay', () => {
     if (mp3) return; mp3 = audio; fuente = 'mp3';
     if (yt && yt.pauseVideo) yt.pauseVideo();
@@ -1099,7 +1127,7 @@ footer p{opacity:.75}
       videoId: VIDEO, width: '100%', height: '100%',
       playerVars: { playsinline: 1, rel: 0 },
       events: {
-        onReady: () => { if (quiereSonar && fuente === 'yt') yt.playVideo(); },
+        onReady: () => { aplicarVolumen(volumen); if (quiereSonar && fuente === 'yt') yt.playVideo(); },
         onStateChange: e => {
           if (fuente !== 'yt') return;
           if (e.data === YT.PlayerState.PLAYING) marcar(true);
